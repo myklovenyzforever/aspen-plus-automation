@@ -11,6 +11,25 @@
 - **双模式 RPLUG**：本地可选 Golden BKP；公开包默认无 `.bkp`，`auto` 自动使用纯文本 INP。
 - **V15 strict-zero**：严格结果判据、冷重开和 `next_incomplete=0` 验证；不向 V14 或任意模型外推。
 
+## 支持系统与所需依赖
+
+| 项目 | 要求 |
+|---|---|
+| **COM 真机仿真全链路模式** | **Windows 10 / 11 (64-bit / x64)** 或 **Windows Server 2019 / 2022 (x64)**；需本机独立安装并具有合法许可证的 **Aspen Plus V15.0**（已验证 Build 609）或 **V14.x**。 |
+| **纯离线核心模式** | **Windows / Linux / macOS**；不调用 Win32 COM、不启动 Aspen Plus。 |
+| **Python** | **Python >= 3.10**；已验证 64 位 CPython **3.10–3.12**。COM 模式下 Python 位数须与 Aspen Plus COM 组件一致。 |
+| **离线核心依赖** | **0 个第三方 Python 包，100% Python 标准库**；无需 Excel、`openpyxl`、`pandas` 或 `numpy`。 |
+| **COM 模式唯一 Python 依赖** | **`pywin32`**。 |
+| **可选 Agent 宿主** | Antigravity、Agents、Codex CLI、Claude Code、Kimi Code；亦可作为独立 Python CLI 运行。 |
+
+```powershell
+pip install pywin32
+# 或在开源源码仓库根目录执行：
+pip install ".[com]"
+```
+
+离线核心模式无需安装 `pywin32`。
+
 ## 目录与 manifest
 
 `SKILL.md`、`agents/`、`scripts/`、`references/`、`assets/`、`examples/`、`tests/`、`manifest.json`、`verify_package.py`、许可证与第三方声明。Manifest 记录严格 SemVer 版本、入口、逐入口依赖和每个文件的 SHA-256。

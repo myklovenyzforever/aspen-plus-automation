@@ -6,6 +6,10 @@
 [![CI](https://github.com/myklovenyzforever/aspen-plus-automation/actions/workflows/ci.yml/badge.svg)](https://github.com/myklovenyzforever/aspen-plus-automation/actions/workflows/ci.yml)
 [![License: MIT](https://img.shields.io/badge/License-MIT-green.svg)](LICENSE)
 [![Python](https://img.shields.io/badge/Python-%3E%3D3.10-blue.svg)](pyproject.toml)
+[![COM Simulation](https://img.shields.io/badge/COM%20Simulation-Windows%20x64-blue.svg)](#支持系统与所需依赖--system-requirements--dependencies)
+[![Offline Core](https://img.shields.io/badge/Offline%20Core-Windows%20%7C%20Linux%20%7C%20macOS-green.svg)](#支持系统与所需依赖--system-requirements--dependencies)
+[![Aspen Plus](https://img.shields.io/badge/Aspen%20Plus-V15%20verified%20%7C%20V14-orange.svg)](#支持系统与所需依赖--system-requirements--dependencies)
+[![Dependencies](https://img.shields.io/badge/Dependencies-Stdlib%20Only%20%7C%20pywin32%20COM-lightgrey.svg)](#支持系统与所需依赖--system-requirements--dependencies)
 
 > 独立开源项目，与 AspenTech 无隶属、赞助或背书关系。Aspen Plus 为独立授权的专有软件；本项目不分发 Aspen 软件、数据库、激活材料或课程案例二进制。
 
@@ -24,6 +28,37 @@ The project turns an engineering target into a validated process specification, 
 - **双模式 RPLUG**：可选本地 Golden BKP；无该文件时 `auto` 自动回退原生纯文本 INP。
 - **V15 strict-zero**：`NextIncomplete=0`、冷重开、流股/模块判据和证据链；结论不外推到 V14。
 - **净室发布**：无课程 `.bkp`、Aspen 案例、历史文件、凭据或本机路径。
+
+## 支持系统与所需依赖 / System Requirements & Dependencies
+
+本项目明确区分 **COM 真机仿真全链路模式** 与 **纯离线核心模式**。离线核心不调用 Win32 COM、不启动 Aspen Plus；COM 模式依赖 64 位 Windows 桌面端与独立授权的 Aspen Plus。
+
+### 支持操作系统 / Supported Operating Systems
+
+| 运行模式 / Mode | 支持系统 / Supported Systems | 说明 / Notes |
+|---|---|---|
+| **COM 真机仿真全链路模式 / Full COM Simulation Mode** | **Windows 10 / Windows 11 (64-bit / x64)**；**Windows Server 2019 / 2022 (x64)** | Aspen Plus 桌面端与 `Apwn.Document` Win32 COM 自动化仅在 64 位 Windows 原生提供。 |
+| **纯离线规划、校验、TEA/LCA/Exergy/Pinch 核算、原生 XLSX 交付、插件打包安装模式 / Offline Core Mode** | **Windows / Linux / macOS** | 不调用 Win32 COM、不启动 Aspen Plus；仅使用 Python 标准库。 |
+
+### 所需软件与 Python 依赖 / Required Software & Dependencies
+
+| 项目 / Item | 要求 / Requirement |
+|---|---|
+| **Python 运行时 / Python runtime** | **Python >= 3.10**；已验证 64 位 CPython **3.10–3.12**。COM 模式下 Python 位数须与 Aspen Plus COM 组件一致。 |
+| **离线核心第三方依赖 / Offline third-party dependencies** | **0 个第三方 Python 包 / 0 third-party packages，100% Python 标准库**。`chem_kb`、`flowsheet_spec`、`inp_lint`、纯文本 INP 构建、报告提取、物料/能量/㶲/夹点/TEA/LCA 核算、7 表 328 原生公式 `xlsx_writer`、校验器与五宿主安装器均开箱即用；**无需 Microsoft Excel、`openpyxl`、`pandas` 或 `numpy`**。 |
+| **COM 真机运行唯一 Python 依赖 / Only COM dependency** | **`pywin32`**，用于 `win32com.client` 连接 `Apwn.Document`。 |
+| **外部商业仿真软件 / External simulation software** | 仅 COM 真机运行需要：本机独立安装并具有合法许可证的 **Aspen Plus V15.0**（主力 `strict-zero` 验收基线，Build 609）或 **Aspen Plus V14.x**。连接层兼容 V14/V15 差异；V15 真机验收基准不自动外推至 V14。 |
+| **可选 AI Agent 宿主 / Optional agent hosts** | **Google Antigravity** (`~/.agents/skills/`)、**OpenAI Codex CLI** (`~/.codex/skills/`)、**Claude Code** (`~/.claude/skills/`)、**Agents** (`~/.agents/skills/`)、**Kimi Code** (`~/.kimi-code/skills/`)。亦可脱离 Agent 作为独立 Python CLI 运行。 |
+
+安装 COM 模式唯一 Python 依赖：
+
+```powershell
+pip install pywin32
+# 或在源码仓库根目录执行：
+pip install ".[com]"
+```
+
+离线核心模式无需执行上述安装命令。
 
 ## 架构流水线 / Pipeline
 

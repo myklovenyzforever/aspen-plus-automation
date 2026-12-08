@@ -11,6 +11,15 @@ requires-python = ">=3.10"
 license = {text = "MIT"}
 authors = [{name = "Yukun Mei"}]
 dependencies = []
+classifiers = [
+  "License :: OSI Approved :: MIT License",
+  "Operating System :: Microsoft :: Windows",
+  "Operating System :: OS Independent",
+  "Programming Language :: Python :: 3 :: Only",
+  "Programming Language :: Python :: 3.10",
+  "Programming Language :: Python :: 3.11",
+  "Programming Language :: Python :: 3.12",
+]
 
 [project.optional-dependencies]
 com = ["pywin32"]
