@@ -1,0 +1,37 @@
+{
+  "name": "portable-heater-example",
+  "property_method": "PENG-ROB",
+  "components": ["BENZENE", "TOLUENE"],
+  "streams": [
+    {
+      "id": "FEED",
+      "role": "feed",
+      "temperature": {"value": 300.0, "unit": "K"},
+      "pressure": {"value": 1.0, "unit": "bar"},
+      "flow": {"value": 10.0, "unit": "kmol/hr"},
+      "composition": {"BENZENE": 0.5, "TOLUENE": 0.5}
+    },
+    {"id": "PRODUCT", "role": "product"}
+  ],
+  "blocks": [
+    {
+      "id": "H1",
+      "type": "HEATER",
+      "parameters": {"TEMP": 350.0, "PRES": 1.0}
+    }
+  ],
+  "connections": [
+    {"from": "FEED", "to": "H1:IN"},
+    {"from": "H1:OUT", "to": "PRODUCT"}
+  ],
+  "results": [
+    {
+      "path": "\\Data\\Streams\\PRODUCT\\Output\\RES_TEMP",
+      "unit": "K",
+      "comparator": "==",
+      "value": 350.0,
+      "tolerance": 0.1,
+      "required": true
+    }
+  ]
+}

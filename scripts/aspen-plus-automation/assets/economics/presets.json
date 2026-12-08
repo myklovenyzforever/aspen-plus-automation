@@ -1,0 +1,68 @@
+{
+  "schema_version": "aspen-tea-presets-v1",
+  "default_preset": "cepci-usd-turton",
+  "presets": {
+    "cepci-usd-turton": {
+      "description": "Turton CAPCOST 美元主口径，同步输出人民币对照",
+      "currency": "USD",
+      "secondary_currency": "CNY",
+      "fx_rates": {"USD_CNY": 7.20, "EUR_CNY": 7.80},
+      "cepci_base": 397.0,
+      "cepci_target": 797.9,
+      "discount_rate": 0.10,
+      "tax_rate": 0.25,
+      "project_life_years": 15,
+      "build_years": 2,
+      "operating_hours_per_year": 8000.0,
+      "salvage_fraction": 0.05,
+      "site_factor_fe": 1.8,
+      "contingency_fraction": 0.15,
+      "working_capital_rule": {"method": "capex_fraction", "value": 0.10},
+      "maintenance_fraction_capex": 0.03,
+      "carbon_price_per_t_co2e": 0.0,
+      "utility_prices": {
+        "electricity": {"USD_per_kWh": 0.075, "CNY_per_kWh": 0.54},
+        "cooling_water": {"USD_per_t": 0.12, "CNY_per_t": 0.35},
+        "chilled_water": {"USD_per_GJ": 4.5, "CNY_per_GJ": 32.0},
+        "refrigerant_deep": {"USD_per_GJ": 9.0, "CNY_per_GJ": 65.0},
+        "lp_steam": {"USD_per_t": 28.0, "CNY_per_t": 180.0},
+        "mp_steam": {"USD_per_t": 36.0, "CNY_per_t": 230.0},
+        "hp_steam": {"USD_per_t": 44.0, "CNY_per_t": 280.0},
+        "thermal_oil": {"USD_per_GJ": 18.0, "CNY_per_GJ": 130.0},
+        "fuel_gas": {"USD_per_GJ": 8.0, "CNY_per_GJ": 85.0},
+        "natural_gas": {"USD_per_GJ": 8.0, "CNY_per_GJ": 85.0}
+      }
+    },
+    "cny-china-industrial": {
+      "description": "国内化工园区工业估算口径，人民币主口径并同步美元对照",
+      "currency": "CNY",
+      "secondary_currency": "USD",
+      "fx_rates": {"USD_CNY": 7.20, "EUR_CNY": 7.80},
+      "cepci_base": 397.0,
+      "cepci_target": 797.9,
+      "discount_rate": 0.08,
+      "tax_rate": 0.25,
+      "project_life_years": 15,
+      "build_years": 2,
+      "operating_hours_per_year": 8000.0,
+      "salvage_fraction": 0.05,
+      "site_factor_fe": 1.8,
+      "contingency_fraction": 0.15,
+      "working_capital_rule": {"method": "opex_months", "months": 1.0},
+      "maintenance_fraction_capex": 0.03,
+      "carbon_price_per_t_co2e": 85.0,
+      "utility_prices": {
+        "electricity": {"USD_per_kWh": 0.075, "CNY_per_kWh": 0.58},
+        "cooling_water": {"USD_per_t": 0.12, "CNY_per_t": 0.35},
+        "chilled_water": {"USD_per_GJ": 4.5, "CNY_per_GJ": 32.0},
+        "refrigerant_deep": {"USD_per_GJ": 9.0, "CNY_per_GJ": 65.0},
+        "lp_steam": {"USD_per_t": 28.0, "CNY_per_t": 180.0},
+        "mp_steam": {"USD_per_t": 36.0, "CNY_per_t": 230.0},
+        "hp_steam": {"USD_per_t": 44.0, "CNY_per_t": 280.0},
+        "thermal_oil": {"USD_per_GJ": 18.0, "CNY_per_GJ": 130.0},
+        "fuel_gas": {"USD_per_GJ": 8.0, "CNY_per_GJ": 85.0},
+        "natural_gas": {"USD_per_GJ": 8.0, "CNY_per_GJ": 85.0}
+      }
+    }
+  }
+}

@@ -1,0 +1,4 @@
+interface:
+  display_name: "Aspen Plus Automation"
+  short_description: "Aspen Plus 建模、运行、诊断与结果验收"
+  default_prompt: "请使用 $aspen-plus-automation 处理我的 Aspen Plus 任务，先诊断本机环境，并在工作副本上建模、运行和验证结果。"

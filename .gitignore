@@ -1,0 +1,11 @@
+__pycache__/
+*.py[cod]
+.dist/
+dist/
+*.bkp
+*.apw
+*.apwz
+*.his
+*.rep
+.env
+.env.*

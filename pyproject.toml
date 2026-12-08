@@ -1,0 +1,19 @@
+[build-system]
+requires = ["setuptools>=61"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "aspen-plus-automation"
+version = "2.0.0"
+description = "Strict Aspen Plus V15 automation and engineering delivery"
+readme = "README.md"
+requires-python = ">=3.10"
+license = {text = "MIT"}
+authors = [{name = "Yukun Mei"}]
+dependencies = []
+
+[project.optional-dependencies]
+com = ["pywin32"]
+
+[tool.setuptools]
+packages = []

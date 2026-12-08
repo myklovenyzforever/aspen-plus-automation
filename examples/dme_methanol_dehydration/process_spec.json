@@ -1,0 +1,106 @@
+{
+  "name": "DME_PSRK_full_loop_strict_zero",
+  "property_method": "PSRK",
+  "components": [
+    {"id": "MEOH", "name": "METHANOL"},
+    {"id": "DME", "name": "DIMETHYL-ETHER"},
+    {"id": "H2O", "name": "WATER"}
+  ],
+  "streams": [
+    {"id": "FRESH-ME", "role": "FEED", "temperature": {"value": 25, "unit": "C"}, "pressure": {"value": 1.2, "unit": "bar"}, "flow": {"value": 100, "unit": "kmol/hr"}, "composition_basis": "MOLE-FRAC", "composition": {"MEOH": 0.995, "H2O": 0.005}},
+    {"id": "REC-MEOH", "role": "TEAR", "temperature": {"value": 66, "unit": "C"}, "pressure": {"value": 1.5, "unit": "bar"}, "flow": {"value": 24, "unit": "kmol/hr"}, "composition_basis": "MOLE-FLOW", "composition": {"MEOH": 23.76, "H2O": 0.24}},
+    {"id": "MIX-OUT"},
+    {"id": "PUMP-OUT"},
+    {"id": "FEHE-C"},
+    {"id": "RX-IN"},
+    {"id": "RX-VAP"},
+    {"id": "RX-LIQ"},
+    {"id": "RX-OUT", "role": "TEAR", "temperature": {"value": 380, "unit": "C"}, "pressure": {"value": 14.8, "unit": "bar"}, "flow": {"value": 120, "unit": "kmol/hr"}, "composition_basis": "MOLE-FLOW", "composition": {"MEOH": 20.3, "DME": 49.6, "H2O": 50.1}},
+    {"id": "FEHE-H"},
+    {"id": "COL1-IN"},
+    {"id": "DME-PROD", "role": "PRODUCT"},
+    {"id": "DME-BOT"},
+    {"id": "COL2-IN"},
+    {"id": "WASTE-W", "role": "PRODUCT"}
+  ],
+  "blocks": [
+    {"id": "MIX-FEED", "type": "MIXER", "parameters": {}},
+    {"id": "P-FEED", "type": "PUMP", "parameters": {"PRES": {"value": 15.5, "unit": "bar"}, "EFF": 0.75, "DEFF": 0.95}},
+    {"id": "HX-FEHE", "type": "HEATX", "parameters": {"CALC-TYPE": "RATING", "SPEC": "T-COLD", "VALUE": {"value": 125, "unit": "C"}, "AREA": {"value": 1.5, "unit": "M2"}, "PRES-HOT": {"value": -0.3, "unit": "bar"}, "PRES-COLD": {"value": -0.1, "unit": "bar"}, "MIN-TAPP": {"value": 10, "unit": "K"}, "U-OPTION": "PHASE", "F-OPTION": "CONSTANT", "CALC-METHOD": "SHORTCUT"}, "outputs": {
+      "DUTY": {"path": "\\Data\\Blocks\\HX-FEHE\\Output\\HX_DUTY", "unit": "W", "comparator": ">", "value": 0, "tolerance": 0, "required": true},
+      "LMTD": {"path": "derived:heatx:LMTD", "unit": "K", "comparator": ">=", "value": 10, "tolerance": 0, "required": true, "streams": {"hot_in": "RX-OUT", "hot_out": "FEHE-H", "cold_in": "PUMP-OUT", "cold_out": "FEHE-C"}},
+      "MIN_TAPP": {"path": "derived:heatx:MIN_TAPP", "unit": "K", "comparator": ">=", "value": 10, "tolerance": 0, "required": true, "streams": {"hot_in": "RX-OUT", "hot_out": "FEHE-H", "cold_in": "PUMP-OUT", "cold_out": "FEHE-C"}}
+    }},
+    {"id": "E-PREHT", "type": "HEATER", "parameters": {"TEMP": {"value": 260, "unit": "C"}, "PRES": {"value": 15.2, "unit": "bar"}}},
+    {"id": "R-DME", "type": "REQUIL", "parameters": {"DUTY": {"value": 0, "unit": "W"}, "PRES": {"value": 14.8, "unit": "bar"}, "T-EST": {"value": 365, "unit": "C"}, "STOIC": [{"MEOH": -2, "DME": 1, "H2O": 1}]}},
+    {"id": "MIX-RX", "type": "MIXER", "parameters": {}},
+    {"id": "E-COOL", "type": "HEATER", "parameters": {"TEMP": {"value": 85, "unit": "C"}, "PRES": {"value": 10.5, "unit": "bar"}}},
+    {"id": "T-DME", "type": "RADFRAC", "parameters": {
+      "NSTAGE": 22, "ALGORITHM": "STANDARD", "MAXOL": 100, "DAMPING": "NONE", "CONDENSER": "TOTAL", "REBOILER": "KETTLE",
+      "FEEDS": [{"stream": "COL1-IN", "stage": 11}],
+      "PRODUCTS": [{"stream": "DME-PROD", "stage": 1, "phase": "L"}, {"stream": "DME-BOT", "stage": 22, "phase": "L"}],
+      "PRESSURE": [{"stage": 1, "value": 10.0, "unit": "bar"}, {"stage": 22, "value": 10.3, "unit": "bar"}],
+      "COL-SPECS": {"D:F": 0.42, "MOLE-RR": 2.5},
+      "SPECS": [{"id": 1, "type": "MOLE-RECOV", "value": 0.998, "components": ["DME"], "streams": ["DME-PROD"]}],
+      "VARIES": [{"id": 1, "variable": "D:F", "lower": 0.30, "upper": 0.52}]
+    }},
+    {"id": "V-LET", "type": "VALVE", "parameters": {"P-OUT": {"value": 1.8, "unit": "bar"}}},
+    {"id": "T-MEOH", "type": "RADFRAC", "parameters": {
+      "NSTAGE": 24, "ALGORITHM": "STANDARD", "MAXOL": 100, "DAMPING": "NONE", "CONDENSER": "TOTAL", "REBOILER": "KETTLE",
+      "FEEDS": [{"stream": "COL2-IN", "stage": 14}],
+      "PRODUCTS": [{"stream": "REC-MEOH", "stage": 1, "phase": "L"}, {"stream": "WASTE-W", "stage": 24, "phase": "L"}],
+      "PRESSURE": [{"stage": 1, "value": 1.5, "unit": "bar"}, {"stage": 24, "value": 1.7, "unit": "bar"}],
+      "COL-SPECS": {"D:F": 0.28, "MOLE-RR": 2.5},
+      "SPECS": [{"id": 1, "type": "MOLE-RECOV", "value": 0.995, "components": ["MEOH"], "streams": ["REC-MEOH"]}],
+      "VARIES": [{"id": 1, "variable": "D:F", "lower": 0.12, "upper": 0.38}]
+    }}
+  ],
+  "connections": [
+    {"from": "FRESH-ME", "to": "MIX-FEED:IN1"},
+    {"from": "REC-MEOH", "to": "MIX-FEED:IN2"},
+    {"from": "MIX-FEED:OUT", "to": "MIX-OUT"},
+    {"from": "MIX-OUT", "to": "P-FEED:IN"},
+    {"from": "P-FEED:OUT", "to": "PUMP-OUT"},
+    {"from": "PUMP-OUT", "to": "HX-FEHE:COLD-IN"},
+    {"from": "RX-OUT", "to": "HX-FEHE:HOT-IN"},
+    {"from": "HX-FEHE:COLD-OUT", "to": "FEHE-C"},
+    {"from": "HX-FEHE:HOT-OUT", "to": "FEHE-H"},
+    {"from": "FEHE-C", "to": "E-PREHT:IN"},
+    {"from": "E-PREHT:OUT", "to": "RX-IN"},
+    {"from": "RX-IN", "to": "R-DME:IN"},
+    {"from": "R-DME:VAP", "to": "RX-VAP"},
+    {"from": "R-DME:LIQ", "to": "RX-LIQ"},
+    {"from": "RX-VAP", "to": "MIX-RX:IN1"},
+    {"from": "RX-LIQ", "to": "MIX-RX:IN2"},
+    {"from": "MIX-RX:OUT", "to": "RX-OUT"},
+    {"from": "FEHE-H", "to": "E-COOL:IN"},
+    {"from": "E-COOL:OUT", "to": "COL1-IN"},
+    {"from": "COL1-IN", "to": "T-DME:FEED"},
+    {"from": "T-DME:OUT1", "to": "DME-PROD"},
+    {"from": "T-DME:OUT2", "to": "DME-BOT"},
+    {"from": "DME-BOT", "to": "V-LET:IN"},
+    {"from": "V-LET:OUT", "to": "COL2-IN"},
+    {"from": "COL2-IN", "to": "T-MEOH:FEED"},
+    {"from": "T-MEOH:OUT1", "to": "REC-MEOH"},
+    {"from": "T-MEOH:OUT2", "to": "WASTE-W"}
+  ],
+  "recycles": [
+    {"id": "CV-MEOH", "tears": ["REC-MEOH", "RX-OUT"], "method": "WEGSTEIN", "max_iterations": 150, "tolerance": 0.000001, "reconcile": true}
+  ],
+  "results": [
+    {"path": "\\Data\\Streams\\DME-PROD\\Output\\MOLEFRAC\\MIXED\\DME", "unit": "-", "comparator": ">=", "value": 0.998, "tolerance": 0, "required": true},
+    {"path": "\\Data\\Streams\\DME-PROD\\Output\\MOLEFLOW\\MIXED\\DME", "unit": "kmol/hr", "comparator": ">=", "value": 48.5, "tolerance": 0, "required": true},
+    {"path": "\\Data\\Streams\\WASTE-W\\Output\\MOLEFRAC\\MIXED\\H2O", "unit": "-", "comparator": ">=", "value": 0.99, "tolerance": 0, "required": true},
+    {"path": "\\Data\\Streams\\FEHE-C\\Output\\RES_TEMP", "unit": "K", "comparator": "<=", "value": 398.65, "tolerance": 0, "required": true},
+    {"path": "\\Data\\Streams\\FEHE-C\\Output\\RES_VFRAC", "unit": "-", "comparator": "<=", "value": 0.000001, "tolerance": 0, "required": true},
+    {"path": "\\Data\\Streams\\FEHE-H\\Output\\RES_VFRAC", "unit": "-", "comparator": ">=", "value": 0.999999, "tolerance": 0, "required": true}
+  ],
+  "assumptions": [
+    "PSRK global property method per chief-designer thermodynamic guidance; it includes UNIFAC group parameters for MEOH/DME/H2O and avoids missing NRTL binary warnings.",
+    "FEHE uses RATING mode with a 1.5 m2 area and a 125 C cold-outlet target; Aspen calculates duty, U-value, and the hot-side outlet.",
+    "Pressure drops are screening assumptions allocated across FEHE, preheater, reactor, cooler and columns.",
+    "REC-MEOH and RX-OUT are explicit tear streams with near-converged initial estimates to avoid first-pass zero-flow warnings.",
+    "T-DME and T-MEOH use native RadFrac SPECS/VARIES on D:F to achieve product and waste purity targets."
+  ],
+  "authorization": {"allow_copy": true, "allow_open": true, "allow_run": true, "allow_delivery": true}
+}

@@ -1,0 +1,21 @@
+{
+  "preset": "cepci-usd-turton",
+  "operating_hours_per_year": 8000,
+  "discount_rate": 0.08,
+  "carbon_price_per_t_co2e": 65.0,
+  "streams": {
+    "FRESH-ME": {"role": "feed", "price": 380.0, "price_basis": "t", "price_currency": "USD"},
+    "DME-PROD": {"role": "main_product", "price": 720.0, "price_basis": "t", "price_currency": "USD"},
+    "WASTE-W": {"role": "waste", "price": 1.5, "price_basis": "t", "price_currency": "USD"}
+  },
+  "lca": {
+    "feed_ef_kg_co2e_per_kmol": {"MEOH": 21.80, "H2O": 0.0},
+    "electricity_ef_kg_co2e_per_kwh": 0.5543,
+    "heat_ef_kg_co2e_per_gj": 68.0,
+    "product_streams": ["DME-PROD"],
+    "waste_streams": ["WASTE-W"]
+  },
+  "quality_notes": [
+    "LCA schema uses component factors in kgCO2e/kmol; the requested FRESH-ME 0.68 kgCO2e/kg is represented as 0.68 × 32.05 kg/kmol ≈ 21.80 kgCO2e/kmol MEOH, with water factor zero."
+  ]
+}
