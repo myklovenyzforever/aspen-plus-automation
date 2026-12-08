@@ -51,7 +51,7 @@ class SkillEfficiencyTests(unittest.TestCase):
 
     def test_skill_root_supports_source_and_portable_package(self):
         with tempfile.TemporaryDirectory() as directory:
-            root = Path(directory)
+            root = Path(directory).resolve()
             (root / "SKILL.md").touch()
             self.assertEqual(resolve_skill_root(root), root)
             source_skill = root / "scripts" / "aspen-plus-automation"

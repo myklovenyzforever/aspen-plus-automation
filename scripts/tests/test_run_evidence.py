@@ -53,7 +53,7 @@ class HistorySummaryTests(unittest.TestCase):
         )
 
         with tempfile.TemporaryDirectory() as temp:
-            path = Path(temp) / "run.his"
+            path = Path(temp).resolve() / "run.his"
             path.write_text(history, encoding="utf-8")
 
             result = summarize_history(path)
@@ -78,7 +78,7 @@ class HistorySummaryTests(unittest.TestCase):
         )
 
         with tempfile.TemporaryDirectory() as temp:
-            path = Path(temp) / "run.his"
+            path = Path(temp).resolve() / "run.his"
             path.write_text(history, encoding="utf-8")
             result = summarize_history(path)
 
@@ -92,7 +92,7 @@ class HistorySummaryTests(unittest.TestCase):
         )
 
         with tempfile.TemporaryDirectory() as temp:
-            path = Path(temp) / "input_error.his"
+            path = Path(temp).resolve() / "input_error.his"
             path.write_text(history, encoding="utf-8")
             result = summarize_history(path)
 
@@ -101,7 +101,7 @@ class HistorySummaryTests(unittest.TestCase):
 
     def test_zero_summary_rows_are_not_warnings(self) -> None:
         with tempfile.TemporaryDirectory() as temp:
-            path = Path(temp) / "clean.his"
+            path = Path(temp).resolve() / "clean.his"
             path.write_text("WARNINGS 0 0 0\nERRORS 0 0 0\n", encoding="utf-8")
             result = summarize_history(path)
 
@@ -112,7 +112,7 @@ class HistorySummaryTests(unittest.TestCase):
 
     def test_nonzero_summary_rows_block_clean_status(self) -> None:
         with tempfile.TemporaryDirectory() as temp:
-            path = Path(temp) / "run.his"
+            path = Path(temp).resolve() / "run.his"
             path.write_text("WARNINGS 0 2 0\nERRORS 0 0 1\n", encoding="utf-8")
             result = summarize_history(path)
 
@@ -122,7 +122,7 @@ class HistorySummaryTests(unittest.TestCase):
 
     def test_bom_only_and_whitespace_history_is_empty(self) -> None:
         with tempfile.TemporaryDirectory() as temp:
-            path = Path(temp) / "empty.his"
+            path = Path(temp).resolve() / "empty.his"
             path.write_bytes(b"\xef\xbb\xbf \r\n\t")
             result = summarize_history(path)
 
@@ -131,7 +131,7 @@ class HistorySummaryTests(unittest.TestCase):
 
     def test_empty_history_is_explicit(self) -> None:
         with tempfile.TemporaryDirectory() as temp:
-            path = Path(temp) / "empty.his"
+            path = Path(temp).resolve() / "empty.his"
             path.write_bytes(b"")
 
             result = summarize_history(path)
@@ -146,7 +146,7 @@ class HistorySummaryTests(unittest.TestCase):
 
     def test_missing_history_is_explicit(self) -> None:
         with tempfile.TemporaryDirectory() as temp:
-            result = summarize_history(Path(temp) / "missing.his")
+            result = summarize_history(Path(temp).resolve() / "missing.his")
 
         self.assertEqual(result["status"], "NO_HIS_FOUND")
         self.assertIsNone(result["encoding"])
@@ -158,7 +158,7 @@ class HistorySummaryTests(unittest.TestCase):
 
     def test_clean_history_has_zero_diagnostics(self) -> None:
         with tempfile.TemporaryDirectory() as temp:
-            path = Path(temp) / "clean.his"
+            path = Path(temp).resolve() / "clean.his"
             path.write_text("RUN COMPLETED NORMALLY\n", encoding="utf-8")
 
             result = summarize_history(path)
@@ -174,7 +174,7 @@ class HistoryAcceptanceTests(unittest.TestCase):
         assess = getattr(run_evidence, "assess_history", None)
         self.assertTrue(callable(assess), "formal history acceptance helper is missing")
         with tempfile.TemporaryDirectory() as temp:
-            path = Path(temp) / "run.his"
+            path = Path(temp).resolve() / "run.his"
             path.write_text(text, encoding="utf-8")
             return assess(path)
 
@@ -211,7 +211,7 @@ class HistoryAcceptanceTests(unittest.TestCase):
         self.assertFalse(result["passed"])
         self.assertGreater(result["convergence_failures"], 0)
         with tempfile.TemporaryDirectory() as temp:
-            path = Path(temp) / "unresolved.his"
+            path = Path(temp).resolve() / "unresolved.his"
             path.write_text(
                 "LOOP $OLVER01 ITER 4: 1 VARS NOT CONVERGED\nRUN COMPLETED NORMALLY\n",
                 encoding="utf-8",
@@ -255,7 +255,7 @@ V15_ENGINE_COMPLETED = {"status": "COMPLETED", "run_status": {"uosstat": 0}}
 class V15CompletionEvidenceTests(unittest.TestCase):
     def _assess(self, text, execution=None):
         with tempfile.TemporaryDirectory() as temp:
-            path = Path(temp) / "v15-heater.his"
+            path = Path(temp).resolve() / "v15-heater.his"
             path.write_text(text, encoding="utf-8")
             return run_evidence.assess_history(path, execution=execution)
 
@@ -339,7 +339,7 @@ V15_RSTOIC_FLASH_HISTORY = (
 class V15BlockExecutionEvidenceTests(unittest.TestCase):
     def _assess(self, text, execution=None):
         with tempfile.TemporaryDirectory() as temp:
-            path = Path(temp) / "v15-rstoic-flash.his"
+            path = Path(temp).resolve() / "v15-rstoic-flash.his"
             path.write_text(text, encoding="utf-8")
             return run_evidence.assess_history(path, execution=execution)
 
@@ -427,7 +427,7 @@ class DesignSpecReportParserTests(unittest.TestCase):
 
     def _parse(self, text):
         with tempfile.TemporaryDirectory() as temp:
-            path = Path(temp) / "run.rep"
+            path = Path(temp).resolve() / "run.rep"
             path.write_text(text, encoding="utf-8")
             return run_evidence.parse_design_spec_report(path)
 
@@ -491,7 +491,7 @@ class HeatXReportParserTests(unittest.TestCase):
 
     def _parse(self, text):
         with tempfile.TemporaryDirectory() as temp:
-            path = Path(temp) / "run.rep"
+            path = Path(temp).resolve() / "run.rep"
             path.write_text(text, encoding="utf-8")
             return run_evidence.parse_heatx_report(path)
 
@@ -513,7 +513,7 @@ class HeatXReportParserTests(unittest.TestCase):
     def test_missing_empty_and_wrong_block_reports_are_explicit(self):
         self.assertEqual(run_evidence.parse_heatx_report(None)["status"], "NO_REPORT")
         with tempfile.TemporaryDirectory() as temp:
-            empty = Path(temp) / "empty.rep"
+            empty = Path(temp).resolve() / "empty.rep"
             empty.write_bytes(b"")
             self.assertEqual(run_evidence.parse_heatx_report(empty)["status"], "EMPTY_REPORT")
         wrong = self._parse("BLOCK: H1 MODEL: HEATER\n  LMTD (CORRECTED) K 60.2617\n")
@@ -616,7 +616,7 @@ def radfrac_iteration_history(last_error="0.41990", include_results=True):
 class RadFracIterationEvidenceTests(unittest.TestCase):
     def _assess(self, text, execution=V15_ENGINE_COMPLETED):
         with tempfile.TemporaryDirectory() as temp:
-            path = Path(temp) / "radfrac.his"
+            path = Path(temp).resolve() / "radfrac.his"
             path.write_text(text, encoding="utf-8")
             return run_evidence.assess_history(path, execution=execution)
 
@@ -685,7 +685,7 @@ class RadFracIterationEvidenceTests(unittest.TestCase):
 class RateSepIterationEvidenceTests(unittest.TestCase):
     def _assess(self, text, execution=V15_ENGINE_COMPLETED):
         with tempfile.TemporaryDirectory() as temp:
-            path = Path(temp) / "ratesep.his"
+            path = Path(temp).resolve() / "ratesep.his"
             path.write_text(text, encoding="utf-8")
             return run_evidence.assess_history(path, execution=execution)
 
@@ -741,7 +741,7 @@ class RunSummaryWriterTests(unittest.TestCase):
         payload = {"status": "NO_ERROR_WARNING_LINES_FOUND", "label": "运行完成"}
 
         with tempfile.TemporaryDirectory() as temp:
-            path = Path(temp) / "run_summary.json"
+            path = Path(temp).resolve() / "run_summary.json"
             write_run_summary(path, payload)
 
             self.assertEqual(json.loads(path.read_text(encoding="utf-8")), payload)
@@ -752,7 +752,7 @@ class RunSummaryWriterTests(unittest.TestCase):
         for value in (float("nan"), float("inf"), float("-inf")):
             with self.subTest(value=value), tempfile.TemporaryDirectory() as temp:
                 with self.assertRaises(ValueError):
-                    write_run_summary(Path(temp) / "summary.json", {"value": value})
+                    write_run_summary(Path(temp).resolve() / "summary.json", {"value": value})
 
 
 if __name__ == "__main__":

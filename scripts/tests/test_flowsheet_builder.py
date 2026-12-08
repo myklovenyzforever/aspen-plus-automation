@@ -257,7 +257,7 @@ class DesignSpecRecycleTests(unittest.TestCase):
         with tempfile.TemporaryDirectory() as directory:
             summary = flowsheet_builder.build_from_spec(
                 design_spec_case(),
-                Path(directory),
+                Path(directory).resolve(),
                 allow_run=True,
                 runner=fake_runner,
             )
@@ -281,7 +281,7 @@ class DesignSpecRecycleTests(unittest.TestCase):
         with tempfile.TemporaryDirectory() as directory:
             summary = flowsheet_builder.build_from_spec(
                 recycle_case(),
-                Path(directory),
+                Path(directory).resolve(),
                 allow_run=True,
                 runner=fake_runner,
             )
@@ -709,7 +709,7 @@ class V15IntegrationDriverTests(unittest.TestCase):
         from scripts.tests import v15_integration_driver as driver
 
         with tempfile.TemporaryDirectory() as directory:
-            workspace = Path(directory) / "driver workspace"
+            workspace = Path(directory).resolve() / "driver workspace"
             workspace.mkdir()
             completed = subprocess.CompletedProcess([], 0, stdout=b"", stderr=b"")
             builder_module = sys.modules["flowsheet_builder"]
@@ -844,7 +844,7 @@ class FlowsheetBuilderTests(unittest.TestCase):
             return ["BLOCK H1 FSPLIT", "    PARAM FRAC=0.5"]
 
         with tempfile.TemporaryDirectory() as directory:
-            workspace = Path(directory)
+            workspace = Path(directory).resolve()
             with mock.patch.dict(flowsheet_builder.BLOCK_WRITERS, {"HEATER": invalid_writer}):
                 with self.assertRaisesRegex(flowsheet_builder.SpecError, "INP002"):
                     flowsheet_builder.build_from_spec(heater_spec(), workspace)
@@ -853,7 +853,7 @@ class FlowsheetBuilderTests(unittest.TestCase):
     def test_offline_build_writes_inp_and_advisory_without_calling_runner(self):
         spec = heater_spec()
         with tempfile.TemporaryDirectory() as directory:
-            workspace = Path(directory)
+            workspace = Path(directory).resolve()
 
             def forbidden_runner(*args, **kwargs):
                 raise AssertionError("offline build must not call run_case")
@@ -876,7 +876,7 @@ class FlowsheetBuilderTests(unittest.TestCase):
 
     def test_advisory_failure_does_not_block_build_or_leave_partial_file(self):
         with tempfile.TemporaryDirectory() as directory:
-            workspace = Path(directory)
+            workspace = Path(directory).resolve()
             with mock.patch("chem_kb.advise_spec", side_effect=RuntimeError("advisor failed")):
                 summary = flowsheet_builder.build_from_spec(heater_spec(), workspace)
             self.assertEqual(summary["status"], "BUILT")
@@ -890,7 +890,7 @@ class FlowsheetBuilderTests(unittest.TestCase):
     def test_run_uses_public_runner_and_accepts_matching_required_result(self):
         spec = heater_spec()
         with tempfile.TemporaryDirectory() as directory:
-            workspace = Path(directory)
+            workspace = Path(directory).resolve()
             app_factory = lambda: object()
 
             def fake_run_case(case_workspace, source_case, *, allow_run, timeout, app_factory=None, targets=None):
@@ -939,7 +939,7 @@ class FlowsheetBuilderTests(unittest.TestCase):
         with tempfile.TemporaryDirectory() as directory:
             summary = flowsheet_builder.build_from_spec(
                 spec,
-                Path(directory),
+                Path(directory).resolve(),
                 allow_run=True,
                 runner=lambda *args, **kwargs: summary_with_failed_target,
             )
@@ -954,7 +954,7 @@ class FlowsheetBuilderTests(unittest.TestCase):
         with tempfile.TemporaryDirectory() as directory:
             summary = flowsheet_builder.build_from_spec(
                 spec,
-                Path(directory),
+                Path(directory).resolve(),
                 allow_run=True,
                 runner=lambda *args, **kwargs: empty_targets,
             )
@@ -968,7 +968,7 @@ class FlowsheetBuilderTests(unittest.TestCase):
         with tempfile.TemporaryDirectory() as directory:
             summary = flowsheet_builder.build_from_spec(
                 spec,
-                Path(directory),
+                Path(directory).resolve(),
                 allow_run=True,
                 runner=lambda *args, **kwargs: fake_summary(350.05, "K"),
             )
@@ -983,7 +983,7 @@ class FlowsheetBuilderTests(unittest.TestCase):
         mismatch["results"][0]["unit"] = "C"
         nonfinite = heater_spec()
         with tempfile.TemporaryDirectory() as directory:
-            root = Path(directory)
+            root = Path(directory).resolve()
             optional_summary = flowsheet_builder.build_from_spec(
                 optional,
                 root,
@@ -1012,7 +1012,7 @@ class FlowsheetBuilderTests(unittest.TestCase):
 class BuildFromInputCliTests(unittest.TestCase):
     def test_spec_cli_defaults_to_offline_inp_build(self):
         with tempfile.TemporaryDirectory() as directory:
-            root = Path(directory)
+            root = Path(directory).resolve()
             workspace = root / "task"
             workspace.mkdir()
             spec_path = root / "process spec.json"
@@ -1047,7 +1047,7 @@ class BuildFromInputCliTests(unittest.TestCase):
         module = importlib.util.module_from_spec(module_spec)
         module_spec.loader.exec_module(module)
         with tempfile.TemporaryDirectory() as directory:
-            root = Path(directory)
+            root = Path(directory).resolve()
             workspace = root / "task"
             workspace.mkdir()
             source = root / "source.inp"
@@ -1098,7 +1098,7 @@ class TrustedRunnerIntegrationTests(unittest.TestCase):
             apps = [_BuilderApp(), _BuilderApp()]
             summary = flowsheet_builder.build_from_spec(
                 heater_spec(),
-                Path(directory),
+                Path(directory).resolve(),
                 allow_run=True,
                 app_factory=lambda: apps.pop(0),
             )

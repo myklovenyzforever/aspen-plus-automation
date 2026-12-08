@@ -23,7 +23,7 @@ class RepoLintTests(unittest.TestCase):
     def setUp(self):
         temp = tempfile.TemporaryDirectory()
         self.addCleanup(temp.cleanup)
-        self.root = Path(temp.name)
+        self.root = Path(temp.name).resolve()
 
     def write(self, relative: str | Path, text: str = "fixture") -> Path:
         path = self.root / relative

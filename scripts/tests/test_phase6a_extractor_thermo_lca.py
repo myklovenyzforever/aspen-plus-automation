@@ -102,7 +102,7 @@ class ExtractorTests(unittest.TestCase):
             "  UTILITY SECTION",
         ])
         with tempfile.TemporaryDirectory() as directory:
-            path = Path(directory) / "run.rep"
+            path = Path(directory).resolve() / "run.rep"
             path.write_text(text, encoding="utf-8")
             snapshot = extractor.extract_from_report(path)
         self.assertEqual(set(block["model"] for block in snapshot["blocks"].values()), set(extractor.BLOCK_TYPES))
@@ -117,7 +117,7 @@ class ExtractorTests(unittest.TestCase):
             "     COLUMN DIAMETER   0.85   METER", "     FLOODING FACTOR   METER   72.0",
             "     FLOODING FACTOR   81.0   METER", "  STREAM SECTION", "  UTILITY SECTION"])
         with tempfile.TemporaryDirectory() as directory:
-            path = Path(directory) / "run.rep"
+            path = Path(directory).resolve() / "run.rep"
             path.write_text(text, encoding="utf-8")
             snapshot = extractor.extract_from_report(path)
         metrics = snapshot["blocks"]["C1"]["metrics"]
@@ -136,7 +136,7 @@ class ExtractorTests(unittest.TestCase):
                           stream_table(["DIST", "BOT"], values={("DIST", "T_C"): 80.0, ("BOT", "T_C"): 120.0}),
                           "  UTILITY SECTION"])
         with tempfile.TemporaryDirectory() as directory:
-            path = Path(directory) / "run.rep"
+            path = Path(directory).resolve() / "run.rep"
             path.write_text(text, encoding="utf-8")
             snapshot = extractor.extract_from_report(path)
         self.assertEqual(snapshot["blocks"]["D1"]["outlets"], ["DIST", "BOT"])
@@ -144,7 +144,7 @@ class ExtractorTests(unittest.TestCase):
     def test_com_duck_type_and_report_fusion(self):
         temporary = tempfile.TemporaryDirectory()
         self.addCleanup(temporary.cleanup)
-        report = Path(temporary.name) / "run.rep"
+        report = Path(temporary.name).resolve() / "run.rep"
         try:
             report.write_text(stream_table(["FEED", "PROD"], values={
                 ("FEED", "CH4"): 1.0, ("FEED", "mole_flow_kmol_h"): 1.0,
@@ -571,7 +571,7 @@ class RealRouteTests(unittest.TestCase):
     def test_cli_writes_only_requested_output(self):
         base = real_fixture("extractor")
         with tempfile.TemporaryDirectory() as directory:
-            output = Path(directory) / "engineering_snapshot.json"
+            output = Path(directory).resolve() / "engineering_snapshot.json"
             result = extractor.main(["--report", str(base / "verification/run.rep"),
                                      "--inp", str(base / "case.inp"), "--output", str(output)])
             self.assertEqual(result, 0)

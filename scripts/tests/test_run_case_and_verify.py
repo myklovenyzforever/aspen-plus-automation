@@ -111,7 +111,7 @@ class ExternalHistoryApp(FakeApp):
 class RunCaseTests(unittest.TestCase):
     def test_bkp_work_text_evidence_is_archived_out_of_work_directory(self):
         with tempfile.TemporaryDirectory() as temp:
-            evidence = Path(temp) / "evidence"
+            evidence = Path(temp).resolve() / "evidence"
             work = evidence / "work"
             work.mkdir(parents=True)
             bkp = work / "source.bkp"
@@ -125,7 +125,7 @@ class RunCaseTests(unittest.TestCase):
 
     def test_bkp_exception_exit_still_isolates_work_evidence(self):
         with tempfile.TemporaryDirectory() as temp:
-            root = Path(temp)
+            root = Path(temp).resolve()
             workspace = root / "task"
             workspace.mkdir()
             source = root / "source.bkp"
@@ -145,7 +145,7 @@ class RunCaseTests(unittest.TestCase):
 
     def test_strict_zero_requires_cold_reopen_and_writes_evidence(self):
         with tempfile.TemporaryDirectory() as temp:
-            root = Path(temp)
+            root = Path(temp).resolve()
             workspace = root / "task"
             workspace.mkdir()
             source = root / "source.apwz"
@@ -169,7 +169,7 @@ class RunCaseTests(unittest.TestCase):
 
     def test_diagnostics_are_not_formal_delivery(self):
         with tempfile.TemporaryDirectory() as temp:
-            root = Path(temp)
+            root = Path(temp).resolve()
             workspace = root / "task"
             workspace.mkdir()
             source = root / "source.apwz"
@@ -186,7 +186,7 @@ class RunCaseTests(unittest.TestCase):
 
     def test_documented_transient_skips_cold_reopen_by_default(self):
         with tempfile.TemporaryDirectory() as temp:
-            root = Path(temp)
+            root = Path(temp).resolve()
             workspace = root / "task"
             workspace.mkdir()
             source = root / "source.apwz"
@@ -206,7 +206,7 @@ class RunCaseTests(unittest.TestCase):
 
     def test_documented_transient_can_request_cold_reopen(self):
         with tempfile.TemporaryDirectory() as temp:
-            root = Path(temp)
+            root = Path(temp).resolve()
             workspace = root / "task"
             workspace.mkdir()
             source = root / "source.apwz"
@@ -227,7 +227,7 @@ class RunCaseTests(unittest.TestCase):
 
     def test_strict_zero_cannot_skip_cold_reopen(self):
         with tempfile.TemporaryDirectory() as temp:
-            root = Path(temp)
+            root = Path(temp).resolve()
             workspace = root / "task"
             workspace.mkdir()
             source = root / "source.apwz"
@@ -243,7 +243,7 @@ class RunCaseTests(unittest.TestCase):
 
     def test_authorization_is_required_before_execution(self):
         with tempfile.TemporaryDirectory() as temp:
-            root = Path(temp)
+            root = Path(temp).resolve()
             workspace = root / "task"
             workspace.mkdir()
             source = root / "source.apwz"
@@ -253,7 +253,7 @@ class RunCaseTests(unittest.TestCase):
 
     def test_missing_history_is_not_deliverable(self):
         with tempfile.TemporaryDirectory() as temp:
-            root = Path(temp)
+            root = Path(temp).resolve()
             workspace = root / "task"
             workspace.mkdir()
             source = root / "source.apwz"
@@ -265,7 +265,7 @@ class RunCaseTests(unittest.TestCase):
 
     def test_cold_reopen_failure_is_not_deliverable(self):
         with tempfile.TemporaryDirectory() as temp:
-            root = Path(temp)
+            root = Path(temp).resolve()
             workspace = root / "task"
             workspace.mkdir()
             source = root / "source.apwz"
@@ -277,7 +277,7 @@ class RunCaseTests(unittest.TestCase):
 
     def test_reinitialize_failure_is_not_deliverable(self):
         with tempfile.TemporaryDirectory() as temp:
-            root = Path(temp)
+            root = Path(temp).resolve()
             workspace = root / "task"
             workspace.mkdir()
             source = root / "source.apwz"
@@ -287,7 +287,7 @@ class RunCaseTests(unittest.TestCase):
 
     def test_unreadable_running_state_and_timeout_are_not_delivery(self):
         with tempfile.TemporaryDirectory() as temp:
-            root = Path(temp)
+            root = Path(temp).resolve()
             workspace = root / "task"
             workspace.mkdir()
             source = root / "source.apwz"
@@ -299,7 +299,7 @@ class RunCaseTests(unittest.TestCase):
 
     def test_all_generated_paths_stay_inside_workspace(self):
         with tempfile.TemporaryDirectory() as temp:
-            root = Path(temp)
+            root = Path(temp).resolve()
             workspace = root / "task"
             workspace.mkdir()
             source = root / "source.apwz"
@@ -312,7 +312,7 @@ class RunCaseTests(unittest.TestCase):
 
     def test_cold_history_diagnostics_block_delivery(self):
         with tempfile.TemporaryDirectory() as temp:
-            root = Path(temp)
+            root = Path(temp).resolve()
             workspace = root / "task"
             workspace.mkdir()
             source = root / "source.apwz"
@@ -324,7 +324,7 @@ class RunCaseTests(unittest.TestCase):
 
     def test_missing_cold_history_blocks_delivery(self):
         with tempfile.TemporaryDirectory() as temp:
-            root = Path(temp)
+            root = Path(temp).resolve()
             workspace = root / "task"
             workspace.mkdir()
             source = root / "source.apwz"
@@ -336,7 +336,7 @@ class RunCaseTests(unittest.TestCase):
 
     def test_external_history_path_is_not_accepted_as_evidence(self):
         with tempfile.TemporaryDirectory() as temp:
-            root = Path(temp)
+            root = Path(temp).resolve()
             workspace = root / "task"
             workspace.mkdir()
             source = root / "source.apwz"
@@ -393,7 +393,7 @@ class TrustedRunCaseTests(unittest.TestCase):
 
     def test_each_run_has_isolated_evidence_and_hashed_artifacts(self):
         with tempfile.TemporaryDirectory() as temp:
-            root = Path(temp)
+            root = Path(temp).resolve()
             results = []
             for index in range(3):
                 history = f"RUN COMPLETED NORMALLY\nPOINT {index}\n"
@@ -418,7 +418,7 @@ class TrustedRunCaseTests(unittest.TestCase):
 
     def test_duplicate_run_id_preserves_old_evidence_but_clears_fixed_delivery(self):
         with tempfile.TemporaryDirectory() as temp:
-            root = Path(temp)
+            root = Path(temp).resolve()
             workspace, first, _remaining = self._run(
                 root, [FakeApp(), FakeApp()], run_id="duplicate"
             )
@@ -442,7 +442,7 @@ class TrustedRunCaseTests(unittest.TestCase):
 
     def test_stale_fixed_outputs_are_not_used_for_current_delivery(self):
         with tempfile.TemporaryDirectory() as temp:
-            root = Path(temp)
+            root = Path(temp).resolve()
             workspace, source = self._prepare(root)
             for name, content in (
                 ("latest_run.his", "RUN COMPLETED NORMALLY\n"),
@@ -475,7 +475,7 @@ class TrustedRunCaseTests(unittest.TestCase):
         for index, history in enumerate(histories):
             with self.subTest(history=history), tempfile.TemporaryDirectory() as temp:
                 _workspace, result, _remaining = self._run(
-                    Path(temp), [FakeApp(history), FakeApp(history)]
+                    Path(temp).resolve(), [FakeApp(history), FakeApp(history)]
                 )
                 self.assertEqual(result["status"], "NOT_DELIVERABLE")
                 self.assertFalse(result["history"]["passed"])
@@ -488,7 +488,7 @@ class TrustedRunCaseTests(unittest.TestCase):
         )
         with tempfile.TemporaryDirectory() as temp:
             _workspace, result, _remaining = self._run(
-                Path(temp), [FakeApp(history), FakeApp(history)]
+                Path(temp).resolve(), [FakeApp(history), FakeApp(history)]
             )
             self.assertEqual(result["status"], "PASS")
 
@@ -496,7 +496,7 @@ class TrustedRunCaseTests(unittest.TestCase):
         for app_type in (NoSaveApp, NoReportApp, EmptyReportApp):
             with self.subTest(app_type=app_type.__name__), tempfile.TemporaryDirectory() as temp:
                 _workspace, result, _remaining = self._run(
-                    Path(temp), [app_type(), app_type()]
+                    Path(temp).resolve(), [app_type(), app_type()]
                 )
                 self.assertEqual(result["status"], "NOT_DELIVERABLE")
                 self.assertFalse(result["delivery_complete"])
@@ -511,7 +511,7 @@ class TrustedRunCaseTests(unittest.TestCase):
                 cold = FakeApp()
                 warm.readback = {"FEED": {"value": value, "unit": "C"}, "other": 1.0}
                 cold.readback = {"FEED": {"value": value, "unit": "C"}, "other": 1.0}
-                workspace, result, _remaining = self._run(Path(temp), [warm, cold])
+                workspace, result, _remaining = self._run(Path(temp).resolve(), [warm, cold])
 
                 self.assertEqual(result["status"], "NOT_DELIVERABLE")
                 self.assertFalse(result["readback"]["quantitative"])
@@ -524,7 +524,7 @@ class TrustedRunCaseTests(unittest.TestCase):
             cold = FakeApp()
             warm.readback = {"FEED": {"value": 50.0, "unit": "C"}}
             cold.readback = {"FEED": {"value": 50.5, "unit": "C"}}
-            _workspace, result, _remaining = self._run(Path(temp), [warm, cold])
+            _workspace, result, _remaining = self._run(Path(temp).resolve(), [warm, cold])
 
             self.assertEqual(result["status"], "NOT_DELIVERABLE")
             self.assertEqual(result["cold_reopen"]["comparison"]["status"], "FAIL")
@@ -534,7 +534,7 @@ class TrustedRunCaseTests(unittest.TestCase):
         from unittest import mock
 
         with tempfile.TemporaryDirectory() as temp:
-            root = Path(temp)
+            root = Path(temp).resolve()
             workspace, source = self._prepare(root)
             app = FakeApp()
             evidence = workspace / "evidence" / "run-ownership-failure"
@@ -575,7 +575,7 @@ class RunCaseCliSupervisionTests(unittest.TestCase):
         from unittest import mock
 
         with tempfile.TemporaryDirectory() as temp:
-            workspace, source = self._paths(Path(temp))
+            workspace, source = self._paths(Path(temp).resolve())
             supervised = {
                 "status": "COMPLETED",
                 "returncode": 0,
@@ -609,7 +609,7 @@ class RunCaseCliSupervisionTests(unittest.TestCase):
         from unittest import mock
 
         with tempfile.TemporaryDirectory() as temp:
-            workspace, source = self._paths(Path(temp))
+            workspace, source = self._paths(Path(temp).resolve())
             supervised = {
                 "status": "TIMEOUT",
                 "timed_out": True,
@@ -644,7 +644,7 @@ class RunCaseCliSupervisionTests(unittest.TestCase):
         from unittest import mock
 
         with tempfile.TemporaryDirectory() as temp:
-            workspace, source = self._paths(Path(temp))
+            workspace, source = self._paths(Path(temp).resolve())
             supervised = {
                 "status": "FAILED",
                 "returncode": None,
@@ -706,7 +706,7 @@ class TargetAcceptanceTests(unittest.TestCase):
 
     def _run(self, apps, targets):
         with tempfile.TemporaryDirectory() as temp:
-            root = Path(temp)
+            root = Path(temp).resolve()
             workspace = root / "task"
             workspace.mkdir()
             source = root / "source.apwz"
@@ -812,7 +812,7 @@ class TargetAcceptanceTests(unittest.TestCase):
 
     def test_invalid_target_is_refused_before_creating_an_app(self):
         with tempfile.TemporaryDirectory() as temp:
-            root = Path(temp)
+            root = Path(temp).resolve()
             workspace = root / "task"
             workspace.mkdir()
             source = root / "source.apwz"
@@ -902,7 +902,7 @@ class ReconcileRunCaseTests(unittest.TestCase):
         with tempfile.TemporaryDirectory() as temp:
             warm = ReconcileApp()
             cold = ReconcileApp(base_history=FINAL_RECONCILE_HISTORY)
-            result, _remaining = self._run(Path(temp), [warm, cold], reconcile=True)
+            result, _remaining = self._run(Path(temp).resolve(), [warm, cold], reconcile=True)
 
             self.assertEqual(result["status"], "PASS")
             self.assertEqual(warm.run_calls, 2)
@@ -923,7 +923,7 @@ class ReconcileRunCaseTests(unittest.TestCase):
         with tempfile.TemporaryDirectory() as temp:
             warm = MissingReconcileApp()
             cold = ReconcileApp(base_history=FINAL_RECONCILE_HISTORY)
-            result, remaining = self._run(Path(temp), [warm, cold], reconcile=True)
+            result, remaining = self._run(Path(temp).resolve(), [warm, cold], reconcile=True)
 
             self.assertEqual(result["status"], "NOT_DELIVERABLE")
             self.assertEqual(result["reconcile"]["status"], "FAILED")
@@ -936,7 +936,7 @@ class ReconcileRunCaseTests(unittest.TestCase):
         history = "LOOP $OLVER01 ITER 3: 1 VARS NOT CONVERGED\nRUN COMPLETED NORMALLY\n"
         with tempfile.TemporaryDirectory() as temp:
             warm = ReconcileApp(base_history=history)
-            result, _remaining = self._run(Path(temp), [warm, ReconcileApp()], reconcile=True)
+            result, _remaining = self._run(Path(temp).resolve(), [warm, ReconcileApp()], reconcile=True)
 
             self.assertEqual(result["status"], "NOT_DELIVERABLE")
             self.assertEqual(result["reconcile"]["status"], "BASE_NOT_CONVERGED")
@@ -947,7 +947,7 @@ class ReconcileRunCaseTests(unittest.TestCase):
         with tempfile.TemporaryDirectory() as temp:
             warm = ReconcileApp(base_history=FINAL_RECONCILE_HISTORY)
             cold = ReconcileApp(base_history=FINAL_RECONCILE_HISTORY)
-            result, _remaining = self._run(Path(temp), [warm, cold])
+            result, _remaining = self._run(Path(temp).resolve(), [warm, cold])
 
             self.assertEqual(result["status"], "PASS")
             self.assertFalse(warm.reconciled)
@@ -959,7 +959,7 @@ class ReconcileRunCaseTests(unittest.TestCase):
             warm = ReconcileApp()
             cold = ReconcileApp(base_history=FINAL_RECONCILE_HISTORY)
             cold.readback = {"FEED": {"TEMP": 50.5, "UNIT": "C"}}
-            result, _remaining = self._run(Path(temp), [warm, cold], reconcile=True)
+            result, _remaining = self._run(Path(temp).resolve(), [warm, cold], reconcile=True)
 
             self.assertEqual(result["status"], "NOT_DELIVERABLE")
             self.assertEqual(warm.run_calls, 2)
@@ -974,7 +974,7 @@ class ReconcileCliTests(unittest.TestCase):
         from unittest import mock
 
         with tempfile.TemporaryDirectory() as temp:
-            root = Path(temp)
+            root = Path(temp).resolve()
             workspace = root / "task"
             workspace.mkdir()
             source = root / "source.apwz"
@@ -1018,7 +1018,7 @@ class ReconcileCliTests(unittest.TestCase):
         from unittest import mock
 
         with tempfile.TemporaryDirectory() as temp:
-            root = Path(temp)
+            root = Path(temp).resolve()
             workspace = root / "task"
             workspace.mkdir()
             source = root / "source.apwz"
@@ -1095,7 +1095,7 @@ class V15ReconcileApp(ReconcileApp):
 class V15RunCaseEvidenceTests(unittest.TestCase):
     def _run(self, apps, **kwargs):
         with tempfile.TemporaryDirectory() as temp:
-            root = Path(temp)
+            root = Path(temp).resolve()
             workspace = root / "task"
             workspace.mkdir()
             source = root / "source.apwz"
@@ -1250,14 +1250,14 @@ class DesignSpecReportTargetTests(unittest.TestCase):
 
     def _evaluate(self, report_text, target):
         with tempfile.TemporaryDirectory() as temp:
-            path = Path(temp) / "run.rep"
+            path = Path(temp).resolve() / "run.rep"
             path.write_text(report_text, encoding="utf-8")
             return MODULE.evaluate_targets(None, [target], report_path=path)[0]
 
     def _run(self, apps, targets):
         temp = tempfile.TemporaryDirectory()
         self.addCleanup(temp.cleanup)
-        root = Path(temp.name)
+        root = Path(temp.name).resolve()
         workspace = root / "task"
         workspace.mkdir()
         source = root / "source.apwz"
@@ -1351,7 +1351,7 @@ class DesignSpecReportTargetTests(unittest.TestCase):
     def test_stale_root_report_cannot_satisfy_target(self):
         temp = tempfile.TemporaryDirectory()
         self.addCleanup(temp.cleanup)
-        root = Path(temp.name)
+        root = Path(temp.name).resolve()
         workspace = root / "task"
         workspace.mkdir()
         source = root / "source.apwz"
@@ -1432,7 +1432,7 @@ class HeatXDerivedTargetTests(unittest.TestCase):
     def _run(self, apps, targets):
         temp = tempfile.TemporaryDirectory()
         self.addCleanup(temp.cleanup)
-        root = Path(temp.name)
+        root = Path(temp.name).resolve()
         workspace = root / "task"
         workspace.mkdir()
         source = root / "source.apwz"
@@ -1580,7 +1580,7 @@ class HeatXReportTargetTests(unittest.TestCase):
 
     def _evaluate(self, report_text, targets, *, report_path=True):
         with tempfile.TemporaryDirectory() as temp:
-            path = Path(temp) / "run.rep"
+            path = Path(temp).resolve() / "run.rep"
             path.write_text(report_text, encoding="utf-8")
             return MODULE.evaluate_targets(
                 None,
@@ -1591,7 +1591,7 @@ class HeatXReportTargetTests(unittest.TestCase):
     def _run(self, apps, targets):
         temp = tempfile.TemporaryDirectory()
         self.addCleanup(temp.cleanup)
-        root = Path(temp.name)
+        root = Path(temp.name).resolve()
         workspace = root / "task"
         workspace.mkdir()
         source = root / "source.apwz"

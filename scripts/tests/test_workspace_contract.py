@@ -16,7 +16,7 @@ SPEC.loader.exec_module(MODULE)
 class WorkspaceContractTests(unittest.TestCase):
     def test_require_inside_accepts_workspace_descendant(self):
         with tempfile.TemporaryDirectory() as directory:
-            workspace = Path(directory) / "workspace"
+            workspace = Path(directory).resolve() / "workspace"
             workspace.mkdir()
             candidate = workspace / "output" / "result.rep"
             self.assertEqual(
@@ -26,7 +26,7 @@ class WorkspaceContractTests(unittest.TestCase):
 
     def test_require_inside_rejects_path_outside_workspace(self):
         with tempfile.TemporaryDirectory() as directory:
-            root = Path(directory)
+            root = Path(directory).resolve()
             workspace = root / "workspace"
             workspace.mkdir()
             with self.assertRaises(MODULE.WorkspaceContractError) as context:
@@ -35,7 +35,7 @@ class WorkspaceContractTests(unittest.TestCase):
 
     def test_copy_source_to_work_preserves_bytes_and_hashes(self):
         with tempfile.TemporaryDirectory() as directory:
-            root = Path(directory)
+            root = Path(directory).resolve()
             workspace = root / "workspace"
             workspace.mkdir()
             source = root / "case.bkp"
@@ -54,7 +54,7 @@ class WorkspaceContractTests(unittest.TestCase):
 
     def test_copy_source_to_work_rejects_missing_source(self):
         with tempfile.TemporaryDirectory() as directory:
-            root = Path(directory)
+            root = Path(directory).resolve()
             workspace = root / "workspace"
             workspace.mkdir()
             with self.assertRaises(FileNotFoundError):
@@ -62,7 +62,7 @@ class WorkspaceContractTests(unittest.TestCase):
 
     def test_copy_source_to_work_rejects_missing_workspace(self):
         with tempfile.TemporaryDirectory() as directory:
-            root = Path(directory)
+            root = Path(directory).resolve()
             source = root / "case.bkp"
             source.write_bytes(b"case")
             workspace = root / "missing-workspace"
@@ -72,7 +72,7 @@ class WorkspaceContractTests(unittest.TestCase):
 
     def test_copy_source_to_work_rejects_workspace_file(self):
         with tempfile.TemporaryDirectory() as directory:
-            root = Path(directory)
+            root = Path(directory).resolve()
             source = root / "case.bkp"
             source.write_bytes(b"case")
             workspace = root / "workspace"

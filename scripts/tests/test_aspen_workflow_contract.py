@@ -91,7 +91,7 @@ MINIMAL_SPEC = {
 class AspenWorkflowContractTests(unittest.TestCase):
     def test_task_workspace_starts_with_requirements_and_context(self):
         with tempfile.TemporaryDirectory() as temp:
-            root = Path(temp)
+            root = Path(temp).resolve()
             task_root = root / "任务文件夹"
             task_root.mkdir()
             workspace = create_workspace.create_task_workspace("蒸馏/基线", task_root)
@@ -104,7 +104,7 @@ class AspenWorkflowContractTests(unittest.TestCase):
 
     def test_workspace_containment_rejects_external_path(self):
         with tempfile.TemporaryDirectory() as temp:
-            root = Path(temp)
+            root = Path(temp).resolve()
             workspace = root / "task"
             workspace.mkdir()
             with self.assertRaises(workspace_contract.WorkspaceContractError):
@@ -112,7 +112,7 @@ class AspenWorkflowContractTests(unittest.TestCase):
 
     def test_history_summary_has_stable_fields_and_zero_diagnostic_counts(self):
         with tempfile.TemporaryDirectory() as temp:
-            path = Path(temp) / "run.his"
+            path = Path(temp).resolve() / "run.his"
             path.write_text("Summary of Simulation Errors\nERRORS 0 0 0\nWARNINGS 0 0 0\n", encoding="utf-8")
             summary = run_evidence.summarize_history(path)
             self.assertEqual(summary["status"], "NO_ERROR_WARNING_LINES_FOUND")
@@ -131,7 +131,7 @@ class AspenWorkflowContractTests(unittest.TestCase):
 
     def test_unified_runner_writes_only_contract_outputs_inside_workspace(self):
         with tempfile.TemporaryDirectory() as temp:
-            root = Path(temp)
+            root = Path(temp).resolve()
             workspace = root / "task"
             workspace.mkdir()
             source = root / "source.apwz"
@@ -155,7 +155,7 @@ class AspenWorkflowContractTests(unittest.TestCase):
     )
     def test_share_package_contains_workflow_and_excludes_runtime_artifacts(self):
         with tempfile.TemporaryDirectory() as temp:
-            dist = Path(temp) / "dist"
+            dist = Path(temp).resolve() / "dist"
             zip_path = dist / "portable.zip"
             package = plugin_builder.build_package(
                 project_root=ROOT,

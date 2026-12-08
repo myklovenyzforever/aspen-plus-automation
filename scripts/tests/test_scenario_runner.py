@@ -143,7 +143,7 @@ class ScenarioSpecTests(ModuleTests):
         spec["budget"]["max_points"] = 2
         self.assertIn("max_points", "\n".join(scenario.validate_scenario_spec(spec)))
         with tempfile.TemporaryDirectory() as temp:
-            root = Path(temp)
+            root = Path(temp).resolve()
             source = root / "source.apwz"
             source.write_bytes(b"case")
             spec["base_case"] = str(source)
@@ -156,7 +156,7 @@ class ScenarioSpecTests(ModuleTests):
 class ScenarioExecutionTests(ModuleTests):
     def test_failure_isolation_jsonl_directories_summaries_and_resume(self):
         with tempfile.TemporaryDirectory() as temp:
-            root = Path(temp)
+            root = Path(temp).resolve()
             source = root / "source case.apwz"
             source.write_bytes(b"original")
             spec = make_spec(source)
@@ -211,7 +211,7 @@ class ScenarioExecutionTests(ModuleTests):
 
     def test_resume_refuses_terminal_record_without_run_evidence(self):
         with tempfile.TemporaryDirectory() as temp:
-            root = Path(temp)
+            root = Path(temp).resolve()
             source = root / "source.apwz"
             source.write_bytes(b"case")
             spec = make_spec(source)
@@ -231,7 +231,7 @@ class ScenarioExecutionTests(ModuleTests):
 
     def test_runner_exception_is_a_failure_not_a_zero_result(self):
         with tempfile.TemporaryDirectory() as temp:
-            root = Path(temp)
+            root = Path(temp).resolve()
             source = root / "source.apwz"
             source.write_bytes(b"case")
             spec = make_spec(source)
@@ -249,7 +249,7 @@ class ScenarioExecutionTests(ModuleTests):
 
     def test_stop_failure_policy_preserves_pending_points(self):
         with tempfile.TemporaryDirectory() as temp:
-            root = Path(temp)
+            root = Path(temp).resolve()
             source = root / "source.apwz"
             source.write_bytes(b"case")
             spec = make_spec(source)
@@ -268,7 +268,7 @@ class ScenarioExecutionTests(ModuleTests):
 
     def test_resume_separates_a_complete_last_record_without_newline(self):
         with tempfile.TemporaryDirectory() as temp:
-            root = Path(temp)
+            root = Path(temp).resolve()
             source = root / "source.apwz"
             source.write_bytes(b"case")
             spec = make_spec(source)
@@ -297,7 +297,7 @@ class ScenarioExecutionTests(ModuleTests):
 
     def test_wall_time_budget_stops_between_points_and_keeps_history(self):
         with tempfile.TemporaryDirectory() as temp:
-            root = Path(temp)
+            root = Path(temp).resolve()
             source = root / "source.apwz"
             source.write_bytes(b"case")
             spec = make_spec(source)
@@ -323,7 +323,7 @@ class ScenarioExecutionTests(ModuleTests):
 
     def test_required_outputs_reject_bad_units_nonfinite_and_missing_values(self):
         with tempfile.TemporaryDirectory() as temp:
-            root = Path(temp)
+            root = Path(temp).resolve()
             source = root / "source.apwz"
             source.write_bytes(b"case")
             spec = make_spec(source)
@@ -353,7 +353,7 @@ class ScenarioExecutionTests(ModuleTests):
 
     def test_comparator_and_tolerance_control_acceptance(self):
         with tempfile.TemporaryDirectory() as temp:
-            root = Path(temp)
+            root = Path(temp).resolve()
             source = root / "source.apwz"
             source.write_bytes(b"case")
             spec = make_spec(source)
@@ -394,7 +394,7 @@ class ScenarioExecutionTests(ModuleTests):
             ("zero-equal", 50.0, "<", 0.0, False),
         )
         with tempfile.TemporaryDirectory() as temp:
-            root = Path(temp)
+            root = Path(temp).resolve()
             source = root / "source.apwz"
             source.write_bytes(b"case")
             for index, (boundary, actual, comparator, tolerance, passed) in enumerate(cases):
@@ -422,7 +422,7 @@ class ScenarioExecutionTests(ModuleTests):
 
     def test_seed_and_inputs_reproduce_run_ids(self):
         with tempfile.TemporaryDirectory() as temp:
-            root = Path(temp)
+            root = Path(temp).resolve()
             source = root / "source.apwz"
             source.write_bytes(b"case")
             spec = make_spec(source)
@@ -505,7 +505,7 @@ class RunCaseAdapterTests(ModuleTests):
 
     def test_adapter_runs_existing_run_case_and_sets_variables_after_open(self):
         with tempfile.TemporaryDirectory() as temp:
-            root = Path(temp)
+            root = Path(temp).resolve()
             apps = []
 
             def factory():
@@ -527,7 +527,7 @@ class RunCaseAdapterTests(ModuleTests):
 
     def test_adapter_rejects_actual_unit_mismatch(self):
         with tempfile.TemporaryDirectory() as temp:
-            root = Path(temp)
+            root = Path(temp).resolve()
             runner = scenario.adapt_run_case(
                 run_case_module.run_case,
                 app_factory=lambda: _FakeApp(unit="bar"),
@@ -539,7 +539,7 @@ class RunCaseAdapterTests(ModuleTests):
 
     def test_adapter_accepts_legacy_run_case_signature(self):
         with tempfile.TemporaryDirectory() as temp:
-            root = Path(temp)
+            root = Path(temp).resolve()
 
             def legacy_run_case(workspace, source_case, *, allow_run, acceptance, timeout, app_factory):
                 app_factory()
@@ -557,7 +557,7 @@ class RunCaseAdapterTests(ModuleTests):
 class HardBudgetLibraryTests(ModuleTests):
     def test_stop_request_finishes_current_point_and_preserves_pending(self):
         with tempfile.TemporaryDirectory() as temp:
-            root = Path(temp)
+            root = Path(temp).resolve()
             source = root / "source.apwz"
             source.write_bytes(b"case")
             spec = make_spec(source)
@@ -584,7 +584,7 @@ class HardBudgetLibraryTests(ModuleTests):
 
     def test_adapter_records_ownership_before_run_and_forwards_context(self):
         with tempfile.TemporaryDirectory() as temp:
-            root = Path(temp)
+            root = Path(temp).resolve()
             events = []
             recorded = []
             forwarded = {}
@@ -652,7 +652,7 @@ class ScenarioCliTests(ModuleTests):
 
     def test_parent_supervises_worker_and_enforces_minimum_hard_deadline(self):
         with tempfile.TemporaryDirectory() as temp:
-            root = Path(temp)
+            root = Path(temp).resolve()
             source = root / "source.apwz"
             source.write_bytes(b"case")
             spec = make_spec(source)
@@ -724,7 +724,7 @@ class ScenarioCliTests(ModuleTests):
 
     def test_spec_wall_time_is_the_parent_deadline_without_override(self):
         with tempfile.TemporaryDirectory() as temp:
-            root = Path(temp)
+            root = Path(temp).resolve()
             source = root / "source.apwz"
             source.write_bytes(b"case")
             spec = make_spec(source)
@@ -749,7 +749,7 @@ class ScenarioCliTests(ModuleTests):
 
     def test_worker_cli_resume_does_not_repeat_completed_points(self):
         with tempfile.TemporaryDirectory() as temp:
-            root = Path(temp)
+            root = Path(temp).resolve()
             source = root / "source.apwz"
             source.write_bytes(b"case")
             spec_path = self.write_spec(root, make_spec(source))

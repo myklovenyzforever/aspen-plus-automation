@@ -64,7 +64,7 @@ class V15TreeProbeTests(unittest.TestCase):
     def setUp(self):
         self.temporary = tempfile.TemporaryDirectory(prefix="v15-probe-test-")
         self.addCleanup(self.temporary.cleanup)
-        self.root = Path(self.temporary.name)
+        self.root = Path(self.temporary.name).resolve()
         self.case = self.root / "case.inp"
         self.case.write_text("case", encoding="utf-8")
 

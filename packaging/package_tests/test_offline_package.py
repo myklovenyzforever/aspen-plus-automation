@@ -116,14 +116,14 @@ class OfflinePackageTests(unittest.TestCase):
 
     def test_task_workspace_accepts_an_explicit_temporary_root(self):
         with tempfile.TemporaryDirectory() as directory:
-            root = Path(directory)
+            root = Path(directory).resolve()
             created = create_task_workspace.create_task_workspace("portable", root)
             self.assertEqual(created, root / "001-portable")
             self.assertTrue((created / "任务要求.md").is_file())
 
     def test_task_workspace_uses_environment_root_without_project_layout(self):
         with tempfile.TemporaryDirectory() as directory:
-            root = Path(directory)
+            root = Path(directory).resolve()
             with patch.dict(os.environ, {"ASPEN_TASK_ROOT": str(root)}):
                 created = create_task_workspace.create_task_workspace("environment")
             self.assertEqual(created, root / "001-environment")

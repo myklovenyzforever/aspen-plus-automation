@@ -266,7 +266,7 @@ class ChemKBRetrievalTests(unittest.TestCase):
 
     def test_reference_snippet_fallback_without_markdown(self):
         with tempfile.TemporaryDirectory() as directory:
-            engine = chem_kb.ChemKB(references_root=Path(directory))
+            engine = chem_kb.ChemKB(references_root=Path(directory).resolve())
             matches = engine.search_rules(query="HENRY-COMPS", top_k=8)
         self.assertTrue(any(item["kind"] == "reference" and item["text"] for item in matches))
 
@@ -274,7 +274,7 @@ class ChemKBRetrievalTests(unittest.TestCase):
         source = chem_kb.REFERENCES_ROOT
         retained = next(source.rglob("*.md"))
         with tempfile.TemporaryDirectory() as directory:
-            references = Path(directory) / "references"
+            references = Path(directory).resolve() / "references"
             target = references / retained.relative_to(source)
             target.parent.mkdir(parents=True)
             target.write_bytes(retained.read_bytes())
@@ -507,7 +507,7 @@ class ChemKBBundleAndOfflineTests(unittest.TestCase):
         self.assertEqual(recommend.returncode, 0, recommend.stderr)
         self.assertEqual(json.loads(recommend.stdout.decode("utf-8"))["recommended_method"], "NRTL")
         with tempfile.TemporaryDirectory() as directory:
-            path = Path(directory) / "spec.json"
+            path = Path(directory).resolve() / "spec.json"
             path.write_text(json.dumps(process_spec(["H2O", "ETHANOL"], "PENG-ROB")), encoding="utf-8")
             advise = subprocess.run(
                 [sys.executable, "-B", str(SCRIPT_DIR / "flowsheet_spec.py"), "advise", str(path), "--json"],
@@ -523,7 +523,7 @@ class ChemKBBundleAndOfflineTests(unittest.TestCase):
         with tempfile.TemporaryDirectory() as directory:
             for name, contents in (("invalid.json", "{not-json"), ("empty.json", "")):
                 with self.subTest(name=name):
-                    path = Path(directory) / name
+                    path = Path(directory).resolve() / name
                     path.write_text(contents, encoding="utf-8")
                     result = subprocess.run(
                         [sys.executable, "-B", str(SCRIPT_DIR / "flowsheet_spec.py"), "advise", str(path), "--json"],

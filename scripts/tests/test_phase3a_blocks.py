@@ -337,7 +337,7 @@ class Phase3AIntegrationTests(unittest.TestCase):
         with tempfile.TemporaryDirectory() as directory:
             result = build_from_spec(spec, directory)
             self.assertEqual(result["status"], "BUILT")
-            advisory = json.loads((Path(directory) / "engineering_advisory.json").read_text(encoding="utf-8"))
+            advisory = json.loads((Path(directory).resolve() / "engineering_advisory.json").read_text(encoding="utf-8"))
             self.assertEqual(lint_inp_text(Path(result["input_path"]).read_text(encoding="utf-8")), [])
         self.assertFalse([item for item in advisory["warnings"] if item["code"] == "INP014" and item["severity"] == "HIGH"])
 

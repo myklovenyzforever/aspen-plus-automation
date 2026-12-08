@@ -70,7 +70,7 @@ class BuildAspenAgentPluginTests(unittest.TestCase):
 
     def test_builder_cli_supports_default_zip_path(self):
         with tempfile.TemporaryDirectory() as directory:
-            dist = Path(directory) / "dist"
+            dist = Path(directory).resolve() / "dist"
             output = io.StringIO()
             with contextlib.redirect_stdout(output):
                 result = builder.main([
@@ -86,7 +86,7 @@ class BuildAspenAgentPluginTests(unittest.TestCase):
 
     def test_build_contains_required_layout_and_external_installer(self):
         with tempfile.TemporaryDirectory() as directory:
-            package, _ = self.build(Path(directory))
+            package, _ = self.build(Path(directory).resolve())
             assert_discoverable_skill_root(self, package)
             golden = "assets/rplug_golden/Optimization-Example-1.bkp"
             required = {
@@ -131,7 +131,7 @@ class BuildAspenAgentPluginTests(unittest.TestCase):
 
     def test_exclude_golden_bkp_builds_optional_native_package(self):
         with tempfile.TemporaryDirectory() as directory:
-            dist = Path(directory) / "dist"
+            dist = Path(directory).resolve() / "dist"
             package = builder.build_package(ROOT, dist, version="2.0.0", include_golden_bkp=False)
             manifest = json.loads((package / "manifest.json").read_text(encoding="utf-8"))
             self.assertEqual(manifest["version"], "2.0.0")
@@ -148,7 +148,7 @@ class BuildAspenAgentPluginTests(unittest.TestCase):
 
     def test_manifest_contains_versioned_runtime_metadata_and_entry_points(self):
         with tempfile.TemporaryDirectory() as directory:
-            package, _ = self.build(Path(directory))
+            package, _ = self.build(Path(directory).resolve())
             manifest = json.loads((package / "manifest.json").read_text(encoding="utf-8"))
             self.assertEqual(manifest["version"], "2.0.0")
             self.assertEqual(manifest["skill_entry"], "SKILL.md")
@@ -178,7 +178,7 @@ class BuildAspenAgentPluginTests(unittest.TestCase):
 
     def test_manifest_declares_entry_point_runtime_dependency_closure(self):
         with tempfile.TemporaryDirectory() as directory:
-            package, _ = self.build(Path(directory))
+            package, _ = self.build(Path(directory).resolve())
             manifest = json.loads((package / "manifest.json").read_text(encoding="utf-8"))
             dependencies = manifest.get("entry_point_dependencies", {})
             expected = {
@@ -298,7 +298,7 @@ class BuildAspenAgentPluginTests(unittest.TestCase):
                 patch.object(builder, "collect_source_files", return_value=pruned),
                 patch.object(builder, "verify_reference_links", return_value=0),
             ):
-                package = builder.build_package(ROOT, Path(directory) / "dist")
+                package = builder.build_package(ROOT, Path(directory).resolve() / "dist")
             remaining = {
                 path.relative_to(package).as_posix()
                 for path in (package / "references").rglob("*.md")
@@ -315,7 +315,7 @@ class BuildAspenAgentPluginTests(unittest.TestCase):
         self.assertTrue(expected <= builder.SKILL_ALLOWLIST)
         self.assertTrue(expected <= builder.OPTIONAL_SOURCE_FILES)
         with tempfile.TemporaryDirectory() as directory:
-            package = builder.build_package(ROOT, Path(directory) / "dist")
+            package = builder.build_package(ROOT, Path(directory).resolve() / "dist")
             actual = {
                 path.relative_to(package).as_posix()
                 for path in (package / "references").rglob("*.md")
@@ -327,7 +327,7 @@ class BuildAspenAgentPluginTests(unittest.TestCase):
 
     def test_reference_link_scanner_ignores_non_prose_markdown(self):
         with tempfile.TemporaryDirectory() as directory:
-            root = Path(directory)
+            root = Path(directory).resolve()
             references = root / "references"
             references.mkdir()
             (references / "diagnostic-tools.md").write_text("# Diagnostics\n", encoding="utf-8")
@@ -383,7 +383,7 @@ class BuildAspenAgentPluginTests(unittest.TestCase):
 
     def test_package_contract_rejects_nested_skill_entry(self):
         with tempfile.TemporaryDirectory() as directory:
-            package, _ = self.build(Path(directory))
+            package, _ = self.build(Path(directory).resolve())
             manifest_path = package / "manifest.json"
             manifest = json.loads(manifest_path.read_text(encoding="utf-8"))
             manifest["skill_entry"] = "skill/SKILL.md"
@@ -400,7 +400,7 @@ class BuildAspenAgentPluginTests(unittest.TestCase):
 
     def test_package_contract_rejects_incomplete_dependency_declaration(self):
         with tempfile.TemporaryDirectory() as directory:
-            package, _ = self.build(Path(directory))
+            package, _ = self.build(Path(directory).resolve())
             manifest_path = package / "manifest.json"
             manifest = json.loads(manifest_path.read_text(encoding="utf-8"))
             manifest["entry_point_dependencies"] = {
@@ -419,7 +419,7 @@ class BuildAspenAgentPluginTests(unittest.TestCase):
 
     def test_builder_cli_sets_custom_manifest_version(self):
         with tempfile.TemporaryDirectory() as directory:
-            dist = Path(directory) / "dist"
+            dist = Path(directory).resolve() / "dist"
             with contextlib.redirect_stdout(io.StringIO()):
                 result = builder.main([
                     "--project-root",
@@ -447,11 +447,11 @@ class BuildAspenAgentPluginTests(unittest.TestCase):
             for invalid in ("01.0.0", "1.0.0-01", "1.0.0-a..b"):
                 with self.subTest(version=invalid):
                     with self.assertRaisesRegex(builder.PackageBuildError, "SemVer"):
-                        builder.build_package(ROOT, Path(directory) / "dist", version=invalid)
+                        builder.build_package(ROOT, Path(directory).resolve() / "dist", version=invalid)
 
     def test_expected_version_mismatch_is_rejected(self):
         with tempfile.TemporaryDirectory() as directory:
-            package, _ = self.build(Path(directory))
+            package, _ = self.build(Path(directory).resolve())
             with self.assertRaisesRegex(builder.PackageBuildError, "version mismatch"):
                 builder.verify_built_package(package, expected_version="9.9.9")
             with self.assertRaisesRegex(package_verifier.PackageVerificationError, "version mismatch"):
@@ -465,7 +465,7 @@ class BuildAspenAgentPluginTests(unittest.TestCase):
 
     def test_verify_package_zip_and_package_option(self):
         with tempfile.TemporaryDirectory() as directory:
-            _package, zip_path = self.build(Path(directory))
+            _package, zip_path = self.build(Path(directory).resolve())
             self.assertEqual(
                 package_verifier.verify_package(zip_path, expected_version="2.0.0"),
                 len(json.loads((_package / "manifest.json").read_text(encoding="utf-8"))["files"]),
@@ -486,7 +486,7 @@ class BuildAspenAgentPluginTests(unittest.TestCase):
 
     def test_verify_package_zip_rejects_path_traversal(self):
         with tempfile.TemporaryDirectory() as directory:
-            zip_path = Path(directory) / "unsafe.zip"
+            zip_path = Path(directory).resolve() / "unsafe.zip"
             with zipfile.ZipFile(zip_path, "w") as archive:
                 archive.writestr("../escape.txt", "unsafe")
             with self.assertRaisesRegex(package_verifier.PackageVerificationError, "unsafe ZIP path"):
@@ -504,7 +504,7 @@ class BuildAspenAgentPluginTests(unittest.TestCase):
                     self.assertTrue((base / relative).is_file(), relative)
 
         with tempfile.TemporaryDirectory() as directory:
-            package, _ = self.build(Path(directory))
+            package, _ = self.build(Path(directory).resolve())
             check_document(package / "README.md", package)
             check_document(package / "examples/dme_methanol_dehydration/README.md", package)
             if (ROOT / "README.md").is_file():
@@ -513,7 +513,7 @@ class BuildAspenAgentPluginTests(unittest.TestCase):
     @unittest.skipUnless((ROOT / "assets/rplug_golden/Optimization-Example-1.bkp").is_file(), "optional golden BKP not present")
     def test_approved_golden_bkp_matches_source_and_approved_hash(self):
         with tempfile.TemporaryDirectory() as directory:
-            package, _ = self.build(Path(directory))
+            package, _ = self.build(Path(directory).resolve())
             relative = "assets/rplug_golden/Optimization-Example-1.bkp"
             source = ROOT / relative
             packaged = package / relative
@@ -535,7 +535,7 @@ class BuildAspenAgentPluginTests(unittest.TestCase):
 
     def test_manifest_independently_matches_every_packaged_file(self):
         with tempfile.TemporaryDirectory() as directory:
-            package, _ = self.build(Path(directory))
+            package, _ = self.build(Path(directory).resolve())
             manifest = json.loads((package / "manifest.json").read_text(encoding="utf-8"))
             self.assertEqual(manifest["hash_algorithm"], "sha256")
             entries = manifest["files"]
@@ -560,8 +560,8 @@ class BuildAspenAgentPluginTests(unittest.TestCase):
 
     def test_deterministic_zip_has_stable_bytes_order_and_metadata(self):
         with tempfile.TemporaryDirectory() as directory:
-            package, first_zip = self.build(Path(directory))
-            second_zip = Path(directory) / "second.zip"
+            package, first_zip = self.build(Path(directory).resolve())
+            second_zip = Path(directory).resolve() / "second.zip"
             builder.create_deterministic_zip(package, second_zip)
             self.assertEqual(first_zip.read_bytes(), second_zip.read_bytes())
             with zipfile.ZipFile(first_zip) as archive:
@@ -576,7 +576,7 @@ class BuildAspenAgentPluginTests(unittest.TestCase):
 
     def test_package_verifier_accepts_clean_package_and_rejects_tampering(self):
         with tempfile.TemporaryDirectory() as directory:
-            package, _ = self.build(Path(directory))
+            package, _ = self.build(Path(directory).resolve())
             command = [sys.executable, "-B", str(package / "verify_package.py"), str(package)]
             clean = subprocess.run(command, stdout=subprocess.PIPE, stderr=subprocess.PIPE, check=False)
             self.assertEqual(clean.returncode, 0, clean.stderr)
@@ -595,7 +595,7 @@ class BuildAspenAgentPluginTests(unittest.TestCase):
 
     def test_package_verifier_rejects_unmanifested_extra_file(self):
         with tempfile.TemporaryDirectory() as directory:
-            package, _ = self.build(Path(directory))
+            package, _ = self.build(Path(directory).resolve())
             (package / "unexpected.txt").write_text("extra", encoding="utf-8")
             result = subprocess.run(
                 [sys.executable, str(package / "verify_package.py"), str(package)],
@@ -616,7 +616,7 @@ class BuildAspenAgentPluginTests(unittest.TestCase):
         self.assertEqual(source_module.DEFAULT_GOLDEN, expected_source)
         self.assertEqual(source_module.has_golden_bkp(), source_golden.is_file())
         with tempfile.TemporaryDirectory() as directory:
-            package, _ = self.build(Path(directory))
+            package, _ = self.build(Path(directory).resolve())
             packaged_script = package / "scripts" / "rplug_com.py"
             self.assertTrue(packaged_script.is_file())
             module = load_module("packaged_rplug_com", packaged_script)
@@ -626,7 +626,7 @@ class BuildAspenAgentPluginTests(unittest.TestCase):
 
     def test_packaged_offline_tests_and_example_run_from_package_root(self):
         with tempfile.TemporaryDirectory() as directory:
-            package, _ = self.build(Path(directory))
+            package, _ = self.build(Path(directory).resolve())
             tests = subprocess.run(
                 [sys.executable, "-B", "-m", "unittest", "discover", "-s", "tests", "-v"],
                 cwd=package,
@@ -663,7 +663,7 @@ class BuildAspenAgentPluginTests(unittest.TestCase):
 class InstallAspenAgentPluginTests(unittest.TestCase):
     def test_host_defaults_install_discoverable_skill_roots(self):
         with tempfile.TemporaryDirectory() as directory:
-            root = Path(directory)
+            root = Path(directory).resolve()
             package = builder.build_package(ROOT, root / "dist")
             home = root / "home"
             for host in ("antigravity", "agents", "kimi", "codex", "claude"):
@@ -674,7 +674,7 @@ class InstallAspenAgentPluginTests(unittest.TestCase):
 
     def test_install_and_zip_install_verify_result_in_temporary_targets(self):
         with tempfile.TemporaryDirectory() as directory:
-            root = Path(directory)
+            root = Path(directory).resolve()
             dist = root / "dist"
             package = builder.build_package(ROOT, dist, dist / "plugin.zip")
             directory_target = root / "directory-install"
@@ -690,7 +690,7 @@ class InstallAspenAgentPluginTests(unittest.TestCase):
 
     def test_installer_rejects_expected_version_mismatch(self):
         with tempfile.TemporaryDirectory() as directory:
-            root = Path(directory)
+            root = Path(directory).resolve()
             dist = root / "dist"
             package = builder.build_package(ROOT, dist, dist / "plugin.zip")
             target = root / "installed"
@@ -707,7 +707,7 @@ class InstallAspenAgentPluginTests(unittest.TestCase):
 
     def test_copied_installer_cli_uses_sibling_package(self):
         with tempfile.TemporaryDirectory() as directory:
-            root = Path(directory)
+            root = Path(directory).resolve()
             dist = root / "dist"
             builder.build_package(ROOT, dist)
             target = root / "installed-by-copy"
@@ -731,7 +731,7 @@ class InstallAspenAgentPluginTests(unittest.TestCase):
 
     def test_documented_offline_commands_run_from_external_cwd(self):
         with tempfile.TemporaryDirectory() as directory:
-            root = Path(directory)
+            root = Path(directory).resolve()
             dist = root / "dist"
             package = builder.build_package(ROOT, dist, dist / "plugin.zip")
             target = root / "installed"
@@ -798,7 +798,7 @@ class InstallAspenAgentPluginTests(unittest.TestCase):
 
     def test_cli_existing_target_requires_explicit_force(self):
         with tempfile.TemporaryDirectory() as directory:
-            root = Path(directory)
+            root = Path(directory).resolve()
             dist = root / "dist"
             builder.build_package(ROOT, dist)
             target = root / "existing"
@@ -827,7 +827,7 @@ class InstallAspenAgentPluginTests(unittest.TestCase):
 
     def test_existing_target_is_preserved_without_force(self):
         with tempfile.TemporaryDirectory() as directory:
-            root = Path(directory)
+            root = Path(directory).resolve()
             package = builder.build_package(ROOT, root / "dist")
             target = root / "existing"
             target.mkdir()
@@ -839,7 +839,7 @@ class InstallAspenAgentPluginTests(unittest.TestCase):
 
     def test_force_replaces_existing_directory_and_removes_stale_files(self):
         with tempfile.TemporaryDirectory() as directory:
-            root = Path(directory)
+            root = Path(directory).resolve()
             package = builder.build_package(ROOT, root / "dist")
             target = root / "existing"
             target.mkdir()
@@ -851,7 +851,7 @@ class InstallAspenAgentPluginTests(unittest.TestCase):
 
     def test_invalid_source_cannot_replace_existing_target_even_with_force(self):
         with tempfile.TemporaryDirectory() as directory:
-            root = Path(directory)
+            root = Path(directory).resolve()
             package = builder.build_package(ROOT, root / "dist")
             (package / "LICENSE.txt").write_text("invalid", encoding="utf-8")
             target = root / "existing"
@@ -864,7 +864,7 @@ class InstallAspenAgentPluginTests(unittest.TestCase):
 
     def test_dry_run_does_not_create_target_or_parent(self):
         with tempfile.TemporaryDirectory() as directory:
-            root = Path(directory)
+            root = Path(directory).resolve()
             package = builder.build_package(ROOT, root / "dist")
             target = root / "missing-parent" / "install"
             installer.install_package(target, source_dir=package, dry_run=True)
@@ -873,7 +873,7 @@ class InstallAspenAgentPluginTests(unittest.TestCase):
 
     def test_cli_accepts_zip_host_target_and_dry_run(self):
         with tempfile.TemporaryDirectory() as directory:
-            root = Path(directory)
+            root = Path(directory).resolve()
             dist = root / "dist"
             builder.build_package(ROOT, dist, dist / "plugin.zip")
             target = root / "custom-target"
@@ -896,7 +896,7 @@ class InstallAspenAgentPluginTests(unittest.TestCase):
 class PackageFixtureTests(unittest.TestCase):
     def test_pruned_project_packages_when_it_has_a_skill_entry(self):
         with tempfile.TemporaryDirectory() as directory:
-            root = Path(directory)
+            root = Path(directory).resolve()
             project = root / "project"
             dist = root / "dist"
             skill_entry = SKILL_SOURCE / "SKILL.md"
@@ -941,7 +941,7 @@ class PackageFixtureTests(unittest.TestCase):
 
     def test_modified_golden_is_rejected_before_packaging(self):
         with tempfile.TemporaryDirectory() as directory:
-            project = Path(directory)
+            project = Path(directory).resolve()
             golden = project / "assets" / "rplug_golden" / "Optimization-Example-1.bkp"
             golden.parent.mkdir(parents=True)
             golden.write_bytes(b"not the approved golden")
@@ -951,7 +951,7 @@ class PackageFixtureTests(unittest.TestCase):
 
     def test_source_allowlist_ignores_unlisted_tasks_runtime_and_secrets(self):
         with tempfile.TemporaryDirectory() as directory:
-            skill = Path(directory) / "skill"
+            skill = Path(directory).resolve() / "skill"
             skill.mkdir()
             (skill / "SKILL.md").write_text("allowed", encoding="utf-8")
             unlisted = (
@@ -988,7 +988,7 @@ class PackageFixtureTests(unittest.TestCase):
 
     def test_allowlisted_symlink_is_rejected(self):
         with tempfile.TemporaryDirectory() as directory:
-            root = Path(directory)
+            root = Path(directory).resolve()
             source = root / "source.md"
             source.write_text("source", encoding="utf-8")
             skill = root / "skill"
@@ -1033,7 +1033,7 @@ class PackageFixtureTests(unittest.TestCase):
 
     def test_zip_path_traversal_and_symlink_entries_are_rejected(self):
         with tempfile.TemporaryDirectory() as directory:
-            root = Path(directory)
+            root = Path(directory).resolve()
             cases = (
                 ("../escape.txt", 0, "traversal"),
                 ("plugin/link", (stat.S_IFLNK | 0o777) << 16, "symlink"),

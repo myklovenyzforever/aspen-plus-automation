@@ -20,7 +20,7 @@ SPEC.loader.exec_module(MODULE)
 class CreateTaskWorkspaceTests(unittest.TestCase):
     def test_empty_root_starts_at_001(self):
         with tempfile.TemporaryDirectory() as directory:
-            root = Path(directory)
+            root = Path(directory).resolve()
             created = MODULE.create_task_workspace("乙苯脱氢", root)
             self.assertEqual(created, root / "001-乙苯脱氢")
             self.assertTrue(created.is_dir())
@@ -36,7 +36,7 @@ class CreateTaskWorkspaceTests(unittest.TestCase):
 
     def test_number_uses_maximum_numeric_prefix_and_ignores_other_names(self):
         with tempfile.TemporaryDirectory() as directory:
-            root = Path(directory)
+            root = Path(directory).resolve()
             (root / "001-old").mkdir()
             (root / "003-new").mkdir()
             (root / "notes").mkdir()
@@ -53,11 +53,11 @@ class CreateTaskWorkspaceTests(unittest.TestCase):
             MODULE.clean_task_name("   ...   ")
         with tempfile.TemporaryDirectory() as directory:
             with self.assertRaises(ValueError):
-                MODULE.create_task_workspace("   ", Path(directory))
+                MODULE.create_task_workspace("   ", Path(directory).resolve())
 
     def test_existing_target_is_reported_without_replacing_it(self):
         with tempfile.TemporaryDirectory() as directory:
-            root = Path(directory)
+            root = Path(directory).resolve()
             (root / "001-existing").mkdir()
             target = root / "002-same"
             target.mkdir()
@@ -70,7 +70,7 @@ class CreateTaskWorkspaceTests(unittest.TestCase):
 
     def test_failed_initialization_cleans_up_partial_workspace(self):
         with tempfile.TemporaryDirectory() as directory:
-            root = Path(directory)
+            root = Path(directory).resolve()
             original_write_text = Path.write_text
             calls = 0
 
@@ -90,7 +90,7 @@ class CreateTaskWorkspaceTests(unittest.TestCase):
 
     def test_invalid_root_is_rejected(self):
         with tempfile.TemporaryDirectory() as directory:
-            root = Path(directory)
+            root = Path(directory).resolve()
             with self.assertRaises(FileNotFoundError):
                 MODULE.next_task_number(root / "missing")
             file_path = root / "file"
@@ -100,20 +100,20 @@ class CreateTaskWorkspaceTests(unittest.TestCase):
 
     def test_created_path_stays_inside_supplied_root(self):
         with tempfile.TemporaryDirectory() as directory:
-            root = Path(directory)
+            root = Path(directory).resolve()
             created = MODULE.create_task_workspace("task", root)
             self.assertEqual(created.parent.resolve(), root.resolve())
 
     def test_environment_task_root_is_used_without_project_layout(self):
         with tempfile.TemporaryDirectory() as directory:
-            root = Path(directory)
+            root = Path(directory).resolve()
             with patch.dict(os.environ, {"ASPEN_TASK_ROOT": str(root)}):
                 created = MODULE.create_task_workspace("environment")
             self.assertEqual(created, root / "001-environment")
 
     def test_cli_task_root_overrides_environment(self):
         with tempfile.TemporaryDirectory() as directory:
-            base = Path(directory)
+            base = Path(directory).resolve()
             cli_root = base / "cli"
             environment_root = base / "environment"
             cli_root.mkdir()

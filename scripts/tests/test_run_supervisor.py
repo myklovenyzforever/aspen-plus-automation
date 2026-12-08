@@ -103,7 +103,7 @@ class FormalRunnerAdapterTests(unittest.TestCase):
             },
         }
         with tempfile.TemporaryDirectory() as temp:
-            workspace, source = self._paths(Path(temp))
+            workspace, source = self._paths(Path(temp).resolve())
             stderr = io.StringIO()
             with (
                 mock.patch.object(formal_runner, "supervise_worker", return_value=supervised) as supervise,
@@ -145,7 +145,7 @@ class FormalRunnerAdapterTests(unittest.TestCase):
         import aspen_connection
 
         with tempfile.TemporaryDirectory() as temp:
-            root = Path(temp)
+            root = Path(temp).resolve()
             workspace, source = self._paths(root)
             worker = root / "fake worker.py"
             worker.write_text(
@@ -188,7 +188,7 @@ class FormalRunnerAdapterTests(unittest.TestCase):
 
     def test_real_worker_preserves_gbk_stderr_and_exit_code(self):
         with tempfile.TemporaryDirectory() as temp:
-            root = Path(temp)
+            root = Path(temp).resolve()
             workspace, source = self._paths(root)
             worker = root / "encoding worker.py"
             worker.write_text(
@@ -224,7 +224,7 @@ class FormalRunnerAdapterTests(unittest.TestCase):
             "stderr": '{"error": "worker exploded"}\n',
         }
         with tempfile.TemporaryDirectory() as temp:
-            workspace, source = self._paths(Path(temp))
+            workspace, source = self._paths(Path(temp).resolve())
             stderr = io.StringIO()
             with (
                 mock.patch.object(formal_runner, "supervise_worker", return_value=supervised),
@@ -263,7 +263,7 @@ class FormalRunnerAdapterTests(unittest.TestCase):
             "stderr": '{"warning": "documented"}\n',
         }
         with tempfile.TemporaryDirectory() as temp:
-            workspace, source = self._paths(Path(temp))
+            workspace, source = self._paths(Path(temp).resolve())
             stderr = io.StringIO()
             with (
                 mock.patch.object(formal_runner, "supervise_worker", return_value=supervised),
@@ -283,7 +283,7 @@ class FormalCliEntryTests(unittest.TestCase):
     def test_build_allow_run_uses_supervised_runner_and_returns_worker_code(self):
         spec = _heater_spec()
         with tempfile.TemporaryDirectory() as temp:
-            root = Path(temp)
+            root = Path(temp).resolve()
             workspace = root / "task"
             workspace.mkdir()
             spec_path = root / "process.json"
@@ -320,7 +320,7 @@ class FormalCliEntryTests(unittest.TestCase):
             "run": {"allow_run": True},
         }
         with tempfile.TemporaryDirectory() as temp:
-            root = Path(temp)
+            root = Path(temp).resolve()
             workspace = root / "task"
             workspace.mkdir()
             source = root / "source.bkp"

@@ -31,7 +31,7 @@ class _App:
 class BridgeDiagnosticsTests(unittest.TestCase):
     def test_demo_copies_discovered_example_into_temporary_workspace(self):
         with tempfile.TemporaryDirectory() as directory:
-            root = Path(directory)
+            root = Path(directory).resolve()
             install = root / "Aspen Plus V15.0"
             source = install / "GUI" / "Examples" / "Midstream" / "sour.apwz"
             source.parent.mkdir(parents=True)
@@ -80,7 +80,7 @@ class BridgeDiagnosticsTests(unittest.TestCase):
 
     def test_demo_defaults_output_to_temporary_directory(self):
         with tempfile.TemporaryDirectory() as directory:
-            root = Path(directory)
+            root = Path(directory).resolve()
             install = root / "Aspen Plus V15.0"
             source = install / "GUI" / "Examples" / "Midstream" / "sour.apwz"
             source.parent.mkdir(parents=True)
@@ -121,7 +121,7 @@ class BridgeDiagnosticsTests(unittest.TestCase):
 
     def test_demo_rejects_unconfirmed_close(self):
         with tempfile.TemporaryDirectory() as directory:
-            root = Path(directory)
+            root = Path(directory).resolve()
             install = root / "Aspen Plus V15.0"
             source = install / "GUI" / "Examples" / "Midstream" / "sour.apwz"
             source.parent.mkdir(parents=True)
@@ -158,8 +158,8 @@ class BridgeDiagnosticsTests(unittest.TestCase):
 
     def test_missing_node_has_actionable_context(self):
         with tempfile.TemporaryDirectory() as temp:
-            case = Path(temp) / "case.apwz"
-            workspace = Path(temp) / "task"
+            case = Path(temp).resolve() / "case.apwz"
+            workspace = Path(temp).resolve() / "task"
             workspace.mkdir()
             bridge = MODULE.AspenPlus(_App(), case=str(case), workspace=str(workspace))
             with self.assertRaises(MODULE.NodeNotFoundError) as context:
@@ -176,7 +176,7 @@ class BridgeDiagnosticsTests(unittest.TestCase):
 
     def test_save_rejects_output_outside_workspace(self):
         with tempfile.TemporaryDirectory() as temp:
-            root = Path(temp)
+            root = Path(temp).resolve()
             workspace = root / "task"
             workspace.mkdir()
             bridge = MODULE.AspenPlus(_App(), workspace=str(workspace))
@@ -191,10 +191,10 @@ class BridgeDiagnosticsTests(unittest.TestCase):
             assert spec.loader is not None
             spec.loader.exec_module(module)
             with tempfile.TemporaryDirectory() as temp:
-                missing = Path(temp) / "missing-task"
+                missing = Path(temp).resolve() / "missing-task"
                 args = ["--workspace", str(missing)]
                 if name == "build_from_input.py":
-                    args.extend(["--inp", str(Path(temp) / "input.inp")])
+                    args.extend(["--inp", str(Path(temp).resolve() / "input.inp")])
                 with self.assertRaises(SystemExit):
                     module.main(args)
                 self.assertFalse(missing.exists())
@@ -230,7 +230,7 @@ class BridgeRunSupervisionTests(unittest.TestCase):
         from unittest import mock
 
         with tempfile.TemporaryDirectory() as temp:
-            root = Path(temp)
+            root = Path(temp).resolve()
             workspace = root / "task"
             workspace.mkdir()
             case = root / "case.apwz"

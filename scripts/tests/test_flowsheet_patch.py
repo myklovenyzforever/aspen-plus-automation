@@ -255,7 +255,7 @@ class FlowsheetPatchTests(unittest.TestCase):
     def setUp(self):
         self._temp = tempfile.TemporaryDirectory()
         self.addCleanup(self._temp.cleanup)
-        self.root = Path(self._temp.name)
+        self.root = Path(self._temp.name).resolve()
 
     def fixture(self, name, state=None, suffix=".bkp"):
         base = self.root / name

@@ -64,7 +64,7 @@ class OpenCaseTests(unittest.TestCase):
 
         self._temp = tempfile.TemporaryDirectory()
         self.addCleanup(self._temp.cleanup)
-        self.root = Path(self._temp.name)
+        self.root = Path(self._temp.name).resolve()
         self.calls: list[tuple[str, tuple]] = []
 
     def _app(self):
@@ -816,12 +816,12 @@ class WorkerSupervisionTests(unittest.TestCase):
                 [sys.executable, "-c", worker_code],
                 timeout=0.15,
                 stop_grace=0.05,
-                evidence_dir=Path(temp),
+                evidence_dir=Path(temp).resolve(),
                 run_id="blocked-run",
             )
             elapsed = time.monotonic() - started
             stop_request = json.loads(
-                (Path(temp) / "stop-request.json").read_text(encoding="utf-8")
+                (Path(temp).resolve() / "stop-request.json").read_text(encoding="utf-8")
             )
 
         self.assertEqual(result["status"], "TIMEOUT")
@@ -854,7 +854,7 @@ class WorkerSupervisionTests(unittest.TestCase):
 
         process = FakeProcess()
         with tempfile.TemporaryDirectory() as temp:
-            evidence = Path(temp)
+            evidence = Path(temp).resolve()
             (evidence / "owned-pids.json").write_text(
                 json.dumps({"run_id": "run-x", "owned_pids": [201], "complete": True}),
                 encoding="utf-8",
@@ -899,7 +899,7 @@ class WorkerSupervisionTests(unittest.TestCase):
                 return None
 
         with tempfile.TemporaryDirectory() as temp:
-            evidence = Path(temp)
+            evidence = Path(temp).resolve()
             (evidence / "owned-pids.json").write_text(
                 json.dumps({"run_id": "other-run", "owned_pids": [201], "complete": True}),
                 encoding="utf-8",
@@ -934,7 +934,7 @@ class WorkerSupervisionTests(unittest.TestCase):
                 return None
 
         with tempfile.TemporaryDirectory() as temp:
-            evidence = Path(temp)
+            evidence = Path(temp).resolve()
             (evidence / "owned-pids.json").write_text(
                 json.dumps({"run_id": "run-x", "owned_pids": [201], "complete": True}),
                 encoding="utf-8",
@@ -1014,7 +1014,7 @@ class EnvironmentReportTests(unittest.TestCase):
         import tempfile
 
         with tempfile.TemporaryDirectory() as directory:
-            root = Path(directory)
+            root = Path(directory).resolve()
             aspen_root = root / "AspenTech"
             older = aspen_root / "Aspen Plus V14.0"
             active = aspen_root / "Aspen Plus V15.0"

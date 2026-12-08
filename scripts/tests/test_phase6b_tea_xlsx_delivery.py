@@ -635,8 +635,8 @@ class ThermoAndEdgeRegressionTests(unittest.TestCase):
 
     def test_m14_binary_inp_is_ignored(self):
         with tempfile.TemporaryDirectory() as directory:
-            report = Path(directory) / "run.rep"
-            binary = Path(directory) / "case.bkp"
+            report = Path(directory).resolve() / "run.rep"
+            binary = Path(directory).resolve() / "case.bkp"
             report.write_text("  STREAM SECTION\n  UTILITY SECTION", encoding="utf-8")
             binary.write_bytes(b"PK\x03\x04not-an-inp")
             snapshot = extractor.extract_from_report(report, inp_path=binary)
@@ -644,7 +644,7 @@ class ThermoAndEdgeRegressionTests(unittest.TestCase):
 
     def test_m15_snapshot_cli_and_api_output_contract(self):
         with tempfile.TemporaryDirectory() as directory:
-            root = Path(directory)
+            root = Path(directory).resolve()
             snapshot_path = root / "snapshot.json"
             snapshot_path.write_text(json.dumps(sample_snapshot()), encoding="utf-8")
             process = subprocess.run([sys.executable, "-B", str(SCRIPTS / "deliver_tea_lca.py"),
@@ -676,7 +676,7 @@ class ThermoAndEdgeRegressionTests(unittest.TestCase):
         self.assertAlmostEqual(result["streams"]["MIX"]["chemical_W"],
                                (831.65 + 0.72) * (1000.0 / 3.6) + expected_mix)
         with tempfile.TemporaryDirectory() as directory:
-            path = Path(directory) / "run.rep"
+            path = Path(directory).resolve() / "run.rep"
             path.write_text("  U-O-S BLOCK SECTION\n  STREAM SECTION\n  UTILITY SECTION", encoding="utf-8")
             snap = extractor.extract_from_report(path)
             self.assertNotIn("streams.MISS.H_flow_W", snap["quality"]["missing_fields"])
@@ -774,9 +774,9 @@ class WorkbookAndDeliveryTests(unittest.TestCase):
         inp = report.parents[1] / "case.inp"
         before = report.read_bytes()
         with tempfile.TemporaryDirectory() as directory:
-            config = Path(directory) / "config.json"
+            config = Path(directory).resolve() / "config.json"
             config.write_text(json.dumps({"monte_carlo": {"trials": 10}}), encoding="utf-8")
-            output = Path(directory) / "out"
+            output = Path(directory).resolve() / "out"
             process = subprocess.run([sys.executable, "-B", str(SCRIPTS / "deliver_tea_lca.py"), "--report", str(report),
                                       "--inp", str(inp), "--config", str(config), "--output-dir", str(output)],
                                      stdout=subprocess.PIPE, stderr=subprocess.PIPE, check=False)
@@ -888,7 +888,7 @@ class WorkbookAndDeliveryTests(unittest.TestCase):
 
     def test_build_from_input_optional_hook_offline(self):
         with tempfile.TemporaryDirectory() as directory:
-            workspace = Path(directory)
+            workspace = Path(directory).resolve()
             (workspace / "run.rep").write_text("  STREAM SECTION\n  UTILITY SECTION", encoding="utf-8")
             summary = {"status": "PASS", "input_path": str(workspace / "build.inp")}
             with patch.object(builder_cli, "load_spec", return_value={}), \
@@ -902,7 +902,7 @@ class WorkbookAndDeliveryTests(unittest.TestCase):
 
     def test_build_from_input_tea_config_and_preset_aliases(self):
         with tempfile.TemporaryDirectory() as directory:
-            workspace = Path(directory)
+            workspace = Path(directory).resolve()
             (workspace / "run.rep").write_text("  STREAM SECTION\n  UTILITY SECTION", encoding="utf-8")
             summary = {"status": "PASS", "input_path": str(workspace / "build.inp")}
             config = workspace / "tea.json"

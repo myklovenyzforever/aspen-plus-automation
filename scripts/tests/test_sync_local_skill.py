@@ -39,7 +39,7 @@ class SyncLocalSkillTests(unittest.TestCase):
     def setUp(self):
         self.temporary = tempfile.TemporaryDirectory(prefix="sync-skill-test-")
         self.addCleanup(self.temporary.cleanup)
-        self.root = Path(self.temporary.name)
+        self.root = Path(self.temporary.name).resolve()
         self.target = self.root / "installed" / builder.PACKAGE_NAME
 
     def install_fixture(self) -> Path:

@@ -148,7 +148,7 @@ class Phase3BReactorTests(unittest.TestCase):
             expected_error = flowsheet_builder.SpecError if rplug_com.has_golden_bkp() else rplug_com.RplugSpecError
             expected_message = "extended block parameters" if rplug_com.has_golden_bkp() else "rplug_backend"
             with self.assertRaisesRegex(expected_error, expected_message):
-                flowsheet_builder.build_from_spec(spec, Path(directory), allow_run=False)
+                flowsheet_builder.build_from_spec(spec, Path(directory).resolve(), allow_run=False)
 
     def test_generic_rplug_auto_handles_non_methanol_and_recycle(self):
         non_methanol = copy.deepcopy(fixtures.powerlaw_rplug_case())
@@ -158,7 +158,7 @@ class Phase3BReactorTests(unittest.TestCase):
         reaction["exponents"] = {"CO": 1, "H2": 2, "CH4": 0}
         self.assertFalse(rplug_com.matches_golden_candidate(non_methanol))
         with tempfile.TemporaryDirectory() as directory:
-            workspace = Path(directory)
+            workspace = Path(directory).resolve()
             summary = flowsheet_builder.build_from_spec(non_methanol, workspace, allow_run=False)
             self.assertEqual(Path(summary["input_path"]).name, "build.inp")
 
@@ -396,7 +396,7 @@ class Phase3BPatchTests(unittest.TestCase):
         return state
 
     def fixture(self, directory, state):
-        root = Path(directory)
+        root = Path(directory).resolve()
         workspace = root / "workspace"
         workspace.mkdir()
         source = root / "source.bkp"

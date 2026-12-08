@@ -190,7 +190,7 @@ class SelfHealTests(unittest.TestCase):
     def setUp(self):
         self.temporary = tempfile.TemporaryDirectory()
         self.addCleanup(self.temporary.cleanup)
-        self.workspace = Path(self.temporary.name)
+        self.workspace = Path(self.temporary.name).resolve()
         self.source = self.workspace / "source.inp"
         self.source.write_text("original", encoding="utf-8")
         self.source_hash = hashlib.sha256(self.source.read_bytes()).hexdigest()

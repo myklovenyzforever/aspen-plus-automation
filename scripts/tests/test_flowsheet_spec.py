@@ -38,7 +38,7 @@ MINIMAL_SPEC = {
 class FlowsheetSpecCliTests(unittest.TestCase):
     def run_cli(self, payload):
         with tempfile.TemporaryDirectory() as directory:
-            path = Path(directory) / "input.json"
+            path = Path(directory).resolve() / "input.json"
             path.write_text(json.dumps(payload), encoding="utf-8")
             return subprocess.run(
                 [sys.executable, str(SCRIPT), "validate", str(path)],

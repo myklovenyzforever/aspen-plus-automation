@@ -309,7 +309,7 @@ class InpLintTests(unittest.TestCase):
 
     def test_cli_recurses_and_reports_source_lines(self):
         with tempfile.TemporaryDirectory() as directory:
-            root = Path(directory)
+            root = Path(directory).resolve()
             path = root / "nested" / "bad.INP"
             path.parent.mkdir()
             path.write_text("; comment\nBLOCK R RPLUG\n    PARAM NTUBE=0", encoding="utf-8-sig")

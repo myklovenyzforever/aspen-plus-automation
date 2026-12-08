@@ -305,7 +305,7 @@ class OptimizationSpecEntryTests(ModuleTests):
     def test_spec_driven_entry_writes_json_and_confirms_independently(self):
         self.assertTrue(callable(getattr(optimizer, "run_optimization", None)), "spec entry is missing")
         with tempfile.TemporaryDirectory() as temp:
-            root = Path(temp)
+            root = Path(temp).resolve()
             scenario_spec, optimization_spec = self.make_specs(root)
 
             def fake_runner(context):
@@ -330,7 +330,7 @@ class OptimizationSpecEntryTests(ModuleTests):
     def test_cli_outputs_json_and_failure_cannot_become_best(self):
         self.assertTrue(callable(getattr(optimizer, "main", None)), "optimizer CLI is missing")
         with tempfile.TemporaryDirectory() as temp:
-            root = Path(temp)
+            root = Path(temp).resolve()
             scenario_spec, optimization_spec = self.make_specs(root, penalty=-1000000.0)
             scenario_path = root / "scenario.json"
             optimization_path = root / "optimization-spec.json"

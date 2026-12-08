@@ -39,30 +39,30 @@ class OptionalGoldenRplugTests(unittest.TestCase):
     def test_missing_golden_auto_falls_back_to_native_inp(self):
         spec = golden_powerlaw_case()
         with tempfile.TemporaryDirectory() as directory:
-            missing = Path(directory) / "missing.bkp"
+            missing = Path(directory).resolve() / "missing.bkp"
             self.assertFalse(rplug_com.uses_rplug(spec, golden_path=missing))
             with mock.patch.object(rplug_com, "DEFAULT_GOLDEN", missing):
                 summary = build_from_spec(spec, directory, allow_run=False)
             self.assertEqual(summary["status"], "BUILT")
             self.assertEqual(Path(summary["input_path"]).name, "build.inp")
-            text = (Path(directory) / "build.inp").read_text(encoding="utf-8")
+            text = (Path(directory).resolve() / "build.inp").read_text(encoding="utf-8")
             self.assertIn("RPLUG", text)
             self.assertIn("POWERLAW", text)
-            self.assertFalse((Path(directory) / "build.bkp").exists())
+            self.assertFalse((Path(directory).resolve() / "build.bkp").exists())
 
     def test_explicit_golden_backend_requires_local_template(self):
         spec = golden_powerlaw_case()
         spec["rplug_backend"] = "golden_bkp"
         with tempfile.TemporaryDirectory() as directory:
             with self.assertRaisesRegex(rplug_com.RplugSpecError, "rplug_backend"):
-                rplug_com.uses_rplug(spec, golden_path=Path(directory) / "missing.bkp")
+                rplug_com.uses_rplug(spec, golden_path=Path(directory).resolve() / "missing.bkp")
 
 
 @unittest.skipUnless(rplug_com.has_golden_bkp(), "optional local golden BKP not present")
 class GoldenRplugBuilderTests(unittest.TestCase):
     def test_offline_build_writes_configured_bkp_without_runner(self):
         with tempfile.TemporaryDirectory() as directory:
-            workspace = Path(directory)
+            workspace = Path(directory).resolve()
 
             def forbidden(*args, **kwargs):
                 raise AssertionError("offline golden build must not invoke COM or run_case")
@@ -107,7 +107,7 @@ class GoldenRplugBuilderTests(unittest.TestCase):
 
     def test_generated_bkp_lines_fit_the_v15_record_budget(self):
         with tempfile.TemporaryDirectory() as directory:
-            workspace = Path(directory)
+            workspace = Path(directory).resolve()
             build_from_spec(golden_powerlaw_case(), workspace, allow_run=False)
             lines = (workspace / "build.bkp").read_text(encoding="utf-8").splitlines()
             self.assertLessEqual(max(map(len, lines)), 132)
@@ -124,7 +124,7 @@ class GoldenRplugBuilderTests(unittest.TestCase):
         }]
         observed = {}
         with tempfile.TemporaryDirectory() as directory:
-            workspace = Path(directory)
+            workspace = Path(directory).resolve()
             app_factory = lambda: object()
 
             def fake_runner(case_workspace, source_case, **kwargs):
@@ -176,7 +176,7 @@ class GoldenRplugBuilderTests(unittest.TestCase):
             {"from": "C1:OUT", "to": "PRODUCT"},
         ])
         with tempfile.TemporaryDirectory() as directory:
-            workspace = Path(directory)
+            workspace = Path(directory).resolve()
             summary = build_from_spec(spec, workspace, allow_run=False)
             self.assertEqual(Path(summary["input_path"]).name, "build.inp")
             self.assertIn("BLOCK R1 RPLUG", (workspace / "build.inp").read_text(encoding="utf-8"))
@@ -190,11 +190,11 @@ class GoldenRplugBuilderTests(unittest.TestCase):
         spec["blocks"][0]["parameters"]["REACTION_SET"] = "R-1"
         with tempfile.TemporaryDirectory() as directory:
             with self.assertRaisesRegex(SpecError, "reserved"):
-                build_from_spec(spec, Path(directory), allow_run=False)
+                build_from_spec(spec, Path(directory).resolve(), allow_run=False)
 
     def test_lhhw_build_emits_native_driving_force_and_catalyst(self):
         with tempfile.TemporaryDirectory() as directory:
-            workspace = Path(directory)
+            workspace = Path(directory).resolve()
             summary = build_from_spec(golden_lhhw_case(), workspace, allow_run=False)
             self.assertEqual(summary["status"], "BUILT")
             text = normalized(workspace / "build.bkp")
@@ -212,7 +212,7 @@ class GoldenRplugBuilderTests(unittest.TestCase):
         spec["reactions"][0]["reactions"][0]["forward_equilibrium"]["D"] = 1
         with tempfile.TemporaryDirectory() as directory:
             with self.assertRaisesRegex(SpecError, "D coefficients"):
-                build_from_spec(spec, Path(directory), allow_run=False)
+                build_from_spec(spec, Path(directory).resolve(), allow_run=False)
 
     def test_powerlaw_catalyst_parameters_are_not_silently_ignored(self):
         spec = golden_powerlaw_case()
@@ -223,7 +223,7 @@ class GoldenRplugBuilderTests(unittest.TestCase):
         })
         with tempfile.TemporaryDirectory() as directory:
             with self.assertRaisesRegex(SpecError, "CAT-PRESENT"):
-                build_from_spec(spec, Path(directory), allow_run=False)
+                build_from_spec(spec, Path(directory).resolve(), allow_run=False)
 
     def test_rplug_accepts_component_objects_without_changing_ids(self):
         spec = golden_powerlaw_case()
@@ -233,7 +233,7 @@ class GoldenRplugBuilderTests(unittest.TestCase):
             {"id": "CH3OH", "name": "METHANOL", "type": "CONV"},
         ]
         with tempfile.TemporaryDirectory() as directory:
-            workspace = Path(directory)
+            workspace = Path(directory).resolve()
             summary = build_from_spec(spec, workspace, allow_run=False)
             self.assertEqual(summary["status"], "BUILT")
             text = normalized(workspace / "build.bkp")
@@ -242,7 +242,7 @@ class GoldenRplugBuilderTests(unittest.TestCase):
 
     def test_non_rplug_build_keeps_inp_backend(self):
         with tempfile.TemporaryDirectory() as directory:
-            workspace = Path(directory)
+            workspace = Path(directory).resolve()
             summary = build_from_spec(fixtures.heater_spec(), workspace, allow_run=False)
             self.assertEqual(summary["status"], "BUILT")
             self.assertEqual(Path(summary["input_path"]).name, "build.inp")
